@@ -269,6 +269,14 @@ function renderRail() {
   railIndexEl.innerHTML = items + '<div class="rail-sep"></div>' + aux;
 }
 
+function syncRail(id) {
+  $$('.rail-item', railIndexEl).forEach((b) => {
+    const on = b.dataset.open === id;
+    b.classList.toggle('is-active', on);
+    if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+  });
+}
+
 function toggleIsland(open = !state.islandOpen) {
   state.islandOpen = open;
   islandEl.classList.toggle('open', open);
@@ -959,21 +967,15 @@ function openApp(id) {
   renderApp(id);
   state.app = id;
   closeIsland(); closeLightbox();
-  appEl.classList.add('open');
-  appEl.removeAttribute('aria-hidden');
-  screenEl.classList.add('app-open');
   const sheet = $('.sheet', appEl);
   const scroller = $('#sheet-scroll', appEl);
   if (scroller) scroller.scrollTop = 0;
-  const origin = originFor(id);
-  sheet.style.transformOrigin = origin;
-  if (!reduced() && sheet.animate) {
-    sheet.animate([
-      { transform: 'scale(.12)', opacity: 0, borderRadius: '46px' },
-      { transform: 'scale(.72)', opacity: 1, offset: .55 },
-      { transform: 'scale(1)', opacity: 1, borderRadius: '0px' },
-    ], { duration: 520, easing: 'cubic-bezier(.2,.85,.2,1)' });
-  }
+  sheet.style.transformOrigin = originFor(id);
+  void sheet.offsetWidth;
+  appEl.classList.add('open');
+  appEl.removeAttribute('aria-hidden');
+  screenEl.classList.add('app-open');
+  syncRail(id);
   if (window.matchMedia('(pointer:fine)').matches) {
     setTimeout(() => { const b = $('.abar-btn', appEl); if (b && state.app === id) b.focus({ preventScroll: true }); }, 80);
   }
@@ -986,6 +988,7 @@ function closeApp() {
   closeLightbox();
   appEl.classList.remove('open');
   screenEl.classList.remove('app-open');
+  syncRail(null);
   const src = $$(`[data-open="${prev}"]`, homeEl).find((el) => el.offsetParent !== null);
   if (src && window.matchMedia('(pointer:fine)').matches) {
     setTimeout(() => { try { src.focus({ preventScroll: true }); } catch (_) {} }, 120);
@@ -1028,6 +1031,7 @@ function unlockThen(id) {
 function doLock() {
   closeIsland(); closeLightbox();
   if (state.app) { state.app = null; appEl.classList.remove('open'); }
+  syncRail(null);
   if (state.lightboxOpen) state.lightboxOpen = false;
   history.replaceState(null, '', location.pathname + location.search);
   state.unlocked = false;
@@ -1041,12 +1045,12 @@ function doLock() {
 
 /* ------------------------------------------------------------------ clock */
 const fmtTime = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-const fmtDate = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long' });
+const fmtDate = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long' });
 function tick() {
   const now = new Date();
   const t = fmtTime.format(now);
   const lt = $('#lock-time'); if (lt) lt.textContent = t;
-  const ld = $('#lock-date'); if (ld) ld.textContent = fmtDate.format(now).toUpperCase();
+  const ld = $('#lock-date'); if (ld) ld.textContent = fmtDate.format(now);
   const sb = $('#sb-time'); if (sb) sb.textContent = t.replace(/^0/, '');
 }
 setInterval(tick, 1000);
