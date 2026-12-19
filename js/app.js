@@ -49,16 +49,17 @@ const SVG = {
 /* ------------------------------------------------------------------ elements + state */
 const screenEl = $('#screen');
 const lockEl = $('#lock');
+const duoEl = $('#duo');
 const homeEl = $('#home');
 const appEl = $('#app');
+const tabstripEl = $('#tabstrip');
 const islandEl = $('#island');
 const scrimEl = $('#island-scrim');
 const toastEl = $('#toast');
-const railIndexEl = $('#rail-index');
 
 const state = {
   unlocked: false,
-  page: 0,
+  tabs: [],
   app: null,
   islandOpen: false,
   lightboxOpen: false,
@@ -66,6 +67,7 @@ const state = {
   labQuiz: [null, null, null],
   labPrev: null,
 };
+const sheets = new Map(); // id → sheet element (one per open tab)
 
 /* ------------------------------------------------------------------ notifications */
 const NOTIFS = [
@@ -122,7 +124,7 @@ function renderLock() {
         <button class="qbtn" type="button" data-quick="resume" aria-label="Open résumé"><span class="qi">${SVG.doc}</span><span>Résumé</span></button>
         <button class="qbtn" type="button" data-quick="lab" aria-label="Open Process Lab"><span class="qi">${SVG.flask}</span><span>Process Lab</span></button>
       </div>
-      <div class="unlock-hint" aria-hidden="true"><span class="chev">${SVG.arrowUp}</span><span>Swipe up or tap to unlock</span></div>
+      <div class="unlock-hint" aria-hidden="true"><span class="chev">${SVG.arrowUp}</span><span>Swipe up or tap to unfold</span></div>
       <div class="home-ind" aria-hidden="true"></div>
     </div>`;
 }
@@ -146,94 +148,89 @@ function appIcon(id, badge) {
 
 const PAGE1 = ['aaradhya-smart-wms', 'storeos', 'k2-clinic-platform', 'lakera-company-os', 'socialos', 'aaradhya-hrms', 'nearloom', 'career'];
 const PAGE2 = ['kar-spa', 'agentic-company-platform', 'agencyos', 'b2c-wms', 'employee-checklist-attendance', 'workforce-suite', 'lab', 'toolkit'];
+const ALL_APPS = [...PAGE1, ...PAGE2];
 
 function renderHome() {
   const sc = siteStats.statusCounts;
   const total = siteStats.projects;
   const segs = Object.entries(sc).map(([k, v]) => `<span class="seg" style="flex:${v};--c:${TONE[k] || '#888'}"></span>`).join('');
-  const legend = Object.entries(sc).map(([k, v]) => `<span style="--c:${TONE[k] || '#888'}"><i></i>${esc(k)} ${v}</span>`).join('');
-  const loop = [
-    ['MEASURE', 'target vs actual', '#3b9dff'],
-    ['ANALYZE', 'spot bottlenecks', '#ffb020'],
-    ['IMPROVE', 'fix the cause', '#16c79a'],
-    ['CONTROL', 'hold the gain', '#b48bff'],
-  ].map(([t, s, c]) => `<span class="loop-step" style="--c:${c}"><i class="ls-bar"></i><span class="ls-t">${t}</span><span class="ls-s">${s}</span></span>`).join('');
-  const logNodes = [
-    ['MAY', 'First script', '#16c79a'],
-    ['OCT', 'WMS begins', '#3b9dff'],
-    ['NOV', 'StoreOS 1.0', '#ffb020'],
-    ['DEC', 'NearLoom + OS', '#ff5fa2'],
-  ].map(([m, t, c]) => `<span class="bl-node"><i class="bl-dot" style="--c:${c}"></i><span class="bl-m">${m}</span><span class="bl-t">${t}</span></span>`).join('');
-
   homeEl.innerHTML = `
-    <div class="home-wall" aria-hidden="true"></div>
-    <div class="home-inner">
-      <div class="pages" id="pages">
-        <section class="page" aria-label="Home — page 1 of 2">
-          <div class="wgrid">
-            <button class="widget w-loop" type="button" data-open="lab" aria-label="How I work — open Process Lab">
-              <span class="wk">The loop <span class="w-arrow">→</span></span>
-              ${loop}
-              <span class="w-foot">Try the Shift Simulator →</span>
-            </button>
-            <button class="widget w-about" type="button" data-open="career" aria-label="About Rahul — open Career">
-              <span class="about-top">
-                <span class="about-ava">R</span>
-                <span><span class="about-name">${esc(profile.name)}</span><span class="about-role">Prod. Manager · Gurugram</span></span>
-              </span>
-              <span class="about-line">I turn operations that run on paper and spreadsheets into systems the people doing the work actually use.</span>
-              <span class="w-foot">Career app →</span>
-            </button>
-          </div>
-
-          <button class="widget w-wide w-watch" type="button" data-open="career" aria-label="Operations watch — ${total} projects, open Career">
-            <span class="wk">Operations watch <span class="w-arrow">→</span></span>
-            <span class="watch-title"><span>${total} projects</span> in the field. Status labels tell the truth.</span>
-            <span class="stats4">
-              <span class="stat4"><b>${total}</b><span>Projects</span></span>
-              <span class="stat4"><b>${siteStats.inDailyUse}</b><span>In daily use</span></span>
-              <span class="stat4"><b>${siteStats.domains}</b><span>Domains</span></span>
-              <span class="stat4"><b>3+</b><span>Yrs in ops</span></span>
-            </span>
-            <span class="segbar" aria-hidden="true">${segs}</span>
-            <span class="legend">${legend}</span>
-          </button>
-
-          <div class="icon-grid">${PAGE1.map((id) => appIcon(id, id === 'nearloom' ? 'NEW' : '')).join('')}</div>
-        </section>
-
-        <section class="page" aria-label="Home — page 2 of 2">
-          <button class="widget w-wide w-log" type="button" data-open="career" aria-label="Build log — open Career journey">
-            <span class="wk">Build log · 2026 <span class="w-arrow">→</span></span>
-            <span class="log-title">From a vendor-return sheet to ${total} projects.<span>May → December 2026 · the honest version, gaps included.</span></span>
-            <span class="bl-row">${logNodes}</span>
-          </button>
-          <div class="icon-grid">${PAGE2.map((id) => appIcon(id, id === 'lab' ? 'TRY' : '')).join('')}</div>
-        </section>
+    <div class="hp-head">
+      <div class="hp-id">
+        <span class="about-ava">R</span>
+        <span><span class="hp-name">${esc(profile.name)}</span><span class="hp-role">Prod. Manager · ${esc(profile.location.split(',')[0])}</span></span>
       </div>
+      <span class="hp-live"><i></i>Open to roles</span>
+    </div>
+    <button class="widget hp-watch" type="button" data-open="career" aria-label="Operations watch — ${total} projects, open Career">
+      <span class="wk">Operations watch <span class="w-arrow">→</span></span>
+      <span class="hp-w-title"><b>${total} projects</b> in the field — status labels tell the truth.</span>
+      <span class="segbar" aria-hidden="true">${segs}</span>
+      <span class="hp-w-meta"><span>${siteStats.inDailyUse} in daily use</span><span>${siteStats.domains} domains</span><span>3+ yrs ops</span></span>
+    </button>
+    <div class="hp-label">Apps <span>tap → opens in a tab</span></div>
+    <div class="icon-grid">${ALL_APPS.map((id) => appIcon(id, id === 'nearloom' ? 'NEW' : id === 'lab' ? 'TRY' : '')).join('')}</div>
+    <nav class="dock" aria-label="Dock">
+      <a class="app-icon" href="tel:${profile.phoneRaw}" aria-label="Call Rahul at ${esc(profile.phone)}" style="text-decoration:none">${icon('phone', 'ic')}</a>
+      <a class="app-icon" href="mailto:${profile.email}" aria-label="Email Rahul at ${esc(profile.email)}" style="text-decoration:none">${icon('mail', 'ic')}</a>
+      <a class="app-icon" href="${profile.linkedin}" target="_blank" rel="noopener" aria-label="Rahul on LinkedIn (opens in a new tab)" style="text-decoration:none">${icon('linkedin', 'ic')}</a>
+      ${appIcon('resume')}
+    </nav>`;
+}
 
-      <div class="dots" role="tablist" aria-label="Home pages">
-        <button class="dot" type="button" role="tab" data-dot="0" aria-label="Page 1" aria-current="true"></button>
-        <button class="dot" type="button" role="tab" data-dot="1" aria-label="Page 2" aria-current="false"></button>
+/* ------------------------------------------------------------------ stage: Today view + tab strip */
+function renderEmpty() {
+  const total = siteStats.projects;
+  const list = projects.map((p) => `<button class="te-item" type="button" data-open="${p.slug}" style="--tone:${TONE[p.status] || '#16c79a'}"><i></i><span>${esc(p.name)}</span><em>${esc(p.status)}</em></button>`).join('');
+  appEl.innerHTML = `
+    <div class="stage-empty">
+      <div class="te-glow" aria-hidden="true"></div>
+      <div class="te-glow2" aria-hidden="true"></div>
+      <div class="te-inner">
+        <div class="te-top"><span class="about-ava">R</span><span class="te-k">Rahul OS · iPhone Duo · Today view</span></div>
+        <h1 class="te-title">Pick an app on the left.<br><span>It opens here as a tab.</span></h1>
+        <p class="te-copy">This is the unfolded 7.6-inch Duo view: the home screen stays in the left pane, and every project or tool you tap opens as a tab in this one. Open a few and switch between them from the tab strip above.</p>
+        <div class="te-cta">
+          <button class="te-btn pri" type="button" data-open="lab">${SVG.flask}<span>Open Process Lab</span></button>
+          <button class="te-btn" type="button" data-open="resume">${SVG.doc}<span>Résumé</span></button>
+          <button class="te-btn" type="button" data-open="career">${SVG.spark}<span>Career &amp; journey</span></button>
+        </div>
+        <div class="te-stats">
+          <div class="te-stat"><b>${total}</b><span>Projects</span></div>
+          <div class="te-stat"><b>${siteStats.inDailyUse}</b><span>In daily use</span></div>
+          <div class="te-stat"><b>${siteStats.domains}</b><span>Domains</span></div>
+          <div class="te-stat"><b>3+</b><span>Yrs in ops</span></div>
+        </div>
+        <div class="te-index">
+          <div class="te-index-k">All ${total} projects <span>tap to open a tab · status is honest</span></div>
+          <div class="te-grid">${list}</div>
+        </div>
       </div>
-
-      <nav class="dock" aria-label="Dock">
-        <a class="app-icon" href="tel:${profile.phoneRaw}" aria-label="Call Rahul at ${esc(profile.phone)}" style="text-decoration:none">${icon('phone', 'ic')}</a>
-        <a class="app-icon" href="mailto:${profile.email}" aria-label="Email Rahul at ${esc(profile.email)}" style="text-decoration:none">${icon('mail', 'ic')}</a>
-        <a class="app-icon" href="${profile.linkedin}" target="_blank" rel="noopener" aria-label="Rahul on LinkedIn (opens in a new tab)" style="text-decoration:none">${icon('linkedin', 'ic')}</a>
-        ${appIcon('resume')}
-      </nav>
     </div>`;
 }
 
-function setPage(n, silent = false) {
-  state.page = n === 1 ? 1 : 0;
-  const pages = $('#pages');
-  if (pages) pages.classList.toggle('p1', state.page === 1);
-  $$('.dot', homeEl).forEach((d) => d.setAttribute('aria-current', String(+d.dataset.dot === state.page)));
+function updateTabs() {
+  const has = state.tabs.length > 0;
+  $$('.app-icon[data-open]', homeEl).forEach((b) => b.classList.toggle('is-open', state.tabs.includes(b.dataset.open)));
+  tabstripEl.innerHTML = `${has ? `<div class="tabs" role="tablist" aria-label="Open tabs">${state.tabs.map((id) => {
+    const m = appMeta(id);
+    const tone = projectBySlug[id] ? TONE[projectBySlug[id].status] : '';
+    return `<div class="tab${state.app === id ? ' is-active' : ''}" role="presentation">
+      <button class="tab-main" type="button" role="tab" aria-selected="${state.app === id}" data-tab="${id}">${icon(m.icon, 'tab-ic')}<span class="tab-name">${esc(m.label)}</span>${tone ? `<i class="tab-dot" style="--tone:${tone}" aria-hidden="true"></i>` : ''}</button>
+      <button class="tab-x" type="button" data-tab-close="${id}" aria-label="Close ${esc(m.name)} tab">${SVG.x}</button>
+    </div>`;
+  }).join('')}</div>` : `<div class="tabs"><span class="tab-hint"><i></i>Tabs open here</span></div>`}
+    <button class="iconbtn stage-lock" type="button" data-lock aria-label="Fold &amp; lock the Duo" title="Fold &amp; lock">${SVG.lock}</button>`;
+  const tabsEl = $('.tabs', tabstripEl);
+  const act = tabsEl && $('.tab.is-active', tabsEl);
+  if (act) {
+    const tr = tabsEl.getBoundingClientRect();
+    const ar = act.getBoundingClientRect();
+    if (ar.left < tr.left || ar.right > tr.right) tabsEl.scrollLeft += (ar.left + ar.right) / 2 - (tr.left + tr.right) / 2;
+  }
 }
 
-/* ------------------------------------------------------------------ island + rail */
+/* ------------------------------------------------------------------ island */
 function renderIsland() {
   $('#island-full').innerHTML = `
     <div class="island-head">
@@ -255,26 +252,6 @@ function renderIsland() {
       <button class="is-btn gho" type="button" data-open="lab">${SVG.flask} Process Lab</button>
       <button class="is-btn lk" type="button" data-lock aria-label="Lock screen">${SVG.lock}</button>
     </div>`;
-}
-
-function renderRail() {
-  const items = projects.map((p) => `
-    <button class="rail-item" type="button" data-open="${p.slug}" style="--tone:${TONE[p.status]}">
-      <i class="ri-dot"></i><span class="ri-name">${esc(p.name)}</span><span class="ri-tag">${esc(p.status)}</span>
-    </button>`).join('');
-  const aux = [['career', 'Career & journey'], ['lab', 'Process Lab'], ['toolkit', 'Toolkit'], ['resume', 'Résumé']].map(([id, label]) => `
-    <button class="rail-item aux" type="button" data-open="${id}">
-      ${icon(APPS[id].icon, 'ri-ic')}<span class="ri-name">${esc(label)}</span>
-    </button>`).join('');
-  railIndexEl.innerHTML = items + '<div class="rail-sep"></div>' + aux;
-}
-
-function syncRail(id) {
-  $$('.rail-item', railIndexEl).forEach((b) => {
-    const on = b.dataset.open === id;
-    b.classList.toggle('is-active', on);
-    if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
-  });
 }
 
 function toggleIsland(open = !state.islandOpen) {
@@ -306,7 +283,7 @@ async function copyText(text) {
 /* ------------------------------------------------------------------ project sheet */
 function appBar(title, withCopy = true) {
   return `<header class="app-bar">
-    <button class="abar-btn" type="button" data-close aria-label="Back to home">${SVG.back}<span>Home</span></button>
+    <button class="abar-btn" type="button" data-close aria-label="Back to Today view — home pane stays on the left">${SVG.back}<span>Today</span></button>
     <span class="abar-title">${esc(title)}</span>
     ${withCopy ? `<button class="iconbtn" type="button" data-copy aria-label="Copy link to this page" title="Copy link">${SVG.copy}</button>` : '<span style="width:34px" aria-hidden="true"></span>'}
   </header>`;
@@ -911,33 +888,34 @@ function updateLab() {
   state.labPrev = v;
 }
 
-/* ------------------------------------------------------------------ app open / close */
+/* ------------------------------------------------------------------ tabs: open / switch / close */
+function curSheet() { return state.app ? sheets.get(state.app) || null : null; }
+
 function currentRoute() {
   const m = (location.hash || '').match(/^#\/app\/([a-z0-9-]+)/i);
   const id = m && m[1];
   return id && (projectBySlug[id] || APPS[id]) ? id : null;
 }
 
-function originFor(id) {
-  const sr = screenEl.getBoundingClientRect();
-  const scale = sr.width / 393 || 1;
-  const cands = $$(`[data-open="${id}"]`, document).map((b) => b.querySelector('.ic') || b);
-  const inside = cands.find((el) => {
-    const r = el.getBoundingClientRect();
-    return r.width > 4 && r.left >= sr.left - 2 && r.right <= sr.right + 2 && r.top >= sr.top - 2 && r.bottom <= sr.bottom + 2;
-  });
-  if (!inside) return '50% 92%';
-  const r = inside.getBoundingClientRect();
-  return `${Math.round((r.left + r.width / 2 - sr.left) / scale)}px ${Math.round((r.top + r.height / 2 - sr.top) / scale)}px`;
+function tabOrigin(id) {
+  const sv = appEl.getBoundingClientRect();
+  const scale = sv.width / 644 || 1;
+  const src = $(`[data-open="${id}"] .ic`, homeEl) || $(`[data-open="${id}"]`, homeEl);
+  if (!src) return '0% 50%';
+  const r = src.getBoundingClientRect();
+  if (!r.width) return '0% 50%';
+  return `${Math.round((r.left + r.width / 2 - sv.left) / scale)}px ${Math.round((r.top + r.height / 2 - sv.top) / scale)}px`;
 }
 
 function closeLightbox() {
-  const lb = $('#lightbox', appEl);
+  const sh = curSheet();
+  const lb = sh && $('#lightbox', sh);
   if (lb) { lb.hidden = true; lb.innerHTML = ''; }
   state.lightboxOpen = false;
 }
 function openLightbox(src, cap) {
-  const lb = $('#lightbox', appEl);
+  const sh = curSheet();
+  const lb = sh && $('#lightbox', sh);
   if (!lb) return;
   lb.innerHTML = `<button class="iconbtn lb-close" type="button" data-lb-close aria-label="Close preview">${SVG.x}</button>
     <div class="lb-stage" id="lb-stage"><img src="${esc(src)}" alt="Enlarged interface preview"></div>
@@ -946,7 +924,7 @@ function openLightbox(src, cap) {
   state.lightboxOpen = true;
 }
 
-function renderApp(id) {
+function sheetHTML(id) {
   let html, a, b, ac;
   if (projectBySlug[id]) {
     const p = projectBySlug[id];
@@ -956,42 +934,102 @@ function renderApp(id) {
     html = APPS_RENDER[id]();
     [a, b] = APPS[id].accent; ac = APPS[id].ac;
   }
-  appEl.innerHTML = `<div class="sheet" style="--a:${a};--b:${b};--a-soft:${hexA(a, .32)};--ac:${ac}">
-      <div class="sheet-scroll" id="sheet-scroll"><div class="sheet-glow" aria-hidden="true"></div>${html}</div>
+  return `<div class="sheet" style="--a:${a};--b:${b};--a-soft:${hexA(a, .32)};--ac:${ac}">
+      <div class="sheet-scroll"><div class="sheet-glow" aria-hidden="true"></div>${html}</div>
       <div class="lightbox" id="lightbox" hidden></div>
     </div>`;
-  if (id === 'lab') state.labPrev = labValues();
 }
 
-function openApp(id) {
-  renderApp(id);
+function openTab(id) {
+  closeIsland();
+  if (!sheets.has(id)) {
+    const tpl = document.createElement('template');
+    tpl.innerHTML = sheetHTML(id).trim();
+    const node = tpl.content.firstElementChild;
+    node.inert = true;
+    node.setAttribute('aria-hidden', 'true');
+    appEl.appendChild(node);
+    sheets.set(id, node);
+    state.tabs.push(id);
+    if (id === 'lab') state.labPrev = labValues();
+  }
+  if (state.app === id) return;
+  const prev = state.app;
+  if (prev && sheets.get(prev)) {
+    const p = sheets.get(prev);
+    p.classList.remove('on'); p.inert = true; p.setAttribute('aria-hidden', 'true');
+  }
   state.app = id;
-  closeIsland(); closeLightbox();
-  const sheet = $('.sheet', appEl);
-  const scroller = $('#sheet-scroll', appEl);
-  if (scroller) scroller.scrollTop = 0;
-  sheet.style.transformOrigin = originFor(id);
+  state.lightboxOpen = false;
+  const sheet = sheets.get(id);
+  sheet.inert = false;
+  sheet.removeAttribute('aria-hidden');
+  sheet.style.transformOrigin = tabOrigin(id);
   void sheet.offsetWidth;
-  appEl.classList.add('open');
-  appEl.removeAttribute('aria-hidden');
-  screenEl.classList.add('app-open');
-  syncRail(id);
-  if (window.matchMedia('(pointer:fine)').matches) {
-    setTimeout(() => { const b = $('.abar-btn', appEl); if (b && state.app === id) b.focus({ preventScroll: true }); }, 80);
+  sheet.classList.add('on');
+  appEl.classList.add('has-tab');
+  document.body.classList.add('tab-open');
+  updateTabs();
+  if (id === 'lab') updateLab();
+}
+
+function deactivateTab() {
+  const prev = state.app;
+  if (prev && sheets.get(prev)) {
+    const p = sheets.get(prev);
+    p.classList.remove('on'); p.inert = true; p.setAttribute('aria-hidden', 'true');
+  }
+  state.app = null;
+  state.lightboxOpen = false;
+  appEl.classList.remove('has-tab');
+  document.body.classList.remove('tab-open');
+  updateTabs();
+  if (prev) {
+    const src = $(`[data-open="${prev}"]`, homeEl);
+    if (src && window.matchMedia('(pointer:fine)').matches) {
+      setTimeout(() => { try { src.focus({ preventScroll: true }); } catch (_) {} }, 90);
+    }
   }
 }
 
-function closeApp() {
-  if (!state.app) return;
-  const prev = state.app;
-  state.app = null;
-  closeLightbox();
-  appEl.classList.remove('open');
-  screenEl.classList.remove('app-open');
-  syncRail(null);
-  const src = $$(`[data-open="${prev}"]`, homeEl).find((el) => el.offsetParent !== null);
-  if (src && window.matchMedia('(pointer:fine)').matches) {
-    setTimeout(() => { try { src.focus({ preventScroll: true }); } catch (_) {} }, 120);
+function closeTab(id) {
+  const i = state.tabs.indexOf(id);
+  if (i < 0) return;
+  const node = sheets.get(id);
+  const was = state.app === id;
+  state.tabs.splice(i, 1);
+  sheets.delete(id);
+  if (was) {
+    const next = state.tabs[Math.min(i, state.tabs.length - 1)] || null;
+    if (next) {
+      state.app = next;
+      state.lightboxOpen = false;
+      const ns = sheets.get(next);
+      ns.inert = false;
+      ns.removeAttribute('aria-hidden');
+      ns.style.transformOrigin = tabOrigin(next);
+      void ns.offsetWidth;
+      ns.classList.add('on');
+      appEl.classList.add('has-tab');
+      document.body.classList.add('tab-open');
+      updateTabs();
+      if (next === 'lab') updateLab();
+      history.replaceState(null, '', `${location.pathname}${location.search}#/app/${next}`);
+    } else {
+      state.app = null;
+      state.lightboxOpen = false;
+      appEl.classList.remove('has-tab');
+      document.body.classList.remove('tab-open');
+      updateTabs();
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+  } else {
+    updateTabs();
+  }
+  if (node) {
+    node.classList.remove('on');
+    node.inert = true;
+    setTimeout(() => node.remove(), 380);
   }
 }
 
@@ -1004,43 +1042,50 @@ function navigate(id, { replace = false } = {}) {
 }
 
 function applyRoute(id) {
-  if (!id) { if (state.app) closeApp(); return; }
-  if (!state.unlocked) { doUnlock(); openApp(id); return; }
-  if (state.app !== id) openApp(id);
+  if (!id) { if (state.app) deactivateTab(); return; }
+  if (!state.unlocked) { doUnlock(); openTab(id); return; }
+  if (state.app !== id) openTab(id);
 }
 
-/* ------------------------------------------------------------------ lock / unlock */
+/* ------------------------------------------------------------------ fold / unfold (lock / unlock) */
 function doUnlock() {
   if (state.unlocked) return;
   state.unlocked = true;
+  document.body.classList.add('duo-open');
   screenEl.classList.remove('locked');
   screenEl.classList.add('unlocked');
   lockEl.setAttribute('aria-hidden', 'true');
   lockEl.inert = true;
+  duoEl.inert = false;
   homeEl.inert = false;
 }
 
 function unlockThen(id) {
-  if (state.unlocked) { navigate(id); return; }
+  if (state.unlocked) { if (id && state.app !== id) { openTab(id); navigate(id); } return; }
   doUnlock();
   if (!id) return;
-  const delay = reduced() ? 0 : 430;
-  setTimeout(() => { if (state.unlocked && !state.app) navigate(id); }, delay);
+  const delay = reduced() ? 0 : 480;
+  setTimeout(() => { if (state.unlocked && state.app !== id) { openTab(id); navigate(id); } }, delay);
 }
 
 function doLock() {
   closeIsland(); closeLightbox();
-  if (state.app) { state.app = null; appEl.classList.remove('open'); }
-  syncRail(null);
-  if (state.lightboxOpen) state.lightboxOpen = false;
+  for (const node of sheets.values()) node.remove();
+  sheets.clear();
+  state.tabs = [];
+  state.app = null;
+  state.lightboxOpen = false;
   history.replaceState(null, '', location.pathname + location.search);
   state.unlocked = false;
-  screenEl.classList.remove('unlocked', 'app-open');
+  document.body.classList.remove('duo-open', 'tab-open');
+  screenEl.classList.remove('unlocked');
   screenEl.classList.add('locked');
+  appEl.classList.remove('has-tab');
+  updateTabs();
   lockEl.removeAttribute('aria-hidden');
   lockEl.inert = false;
+  duoEl.inert = true;
   homeEl.inert = true;
-  setPage(0);
 }
 
 /* ------------------------------------------------------------------ clock */
@@ -1065,8 +1110,9 @@ document.addEventListener('click', (e) => {
   // carousel arrows
   const snav = e.target.closest('[data-snav]');
   if (snav) {
-    const wrap = $('#shots', appEl);
-    if (wrap) wrap.scrollBy({ left: (+snav.dataset.snav) * 244, behavior: reduced() ? 'auto' : 'smooth' });
+    const sh = curSheet();
+    const wrap = sh && $('.shots', sh);
+    if (wrap) wrap.scrollBy({ left: (+snav.dataset.snav) * 246, behavior: reduced() ? 'auto' : 'smooth' });
     return;
   }
 
@@ -1098,8 +1144,19 @@ document.addEventListener('click', (e) => {
   }
   if (e.target.closest('[data-quiz-reset]')) { state.labQuiz = [null, null, null]; updateLab(); return; }
 
-  // close app
-  if (e.target.closest('[data-close]')) { navigate(null); return; }
+  // tabs: close / switch
+  const tabClose = e.target.closest('[data-tab-close]');
+  if (tabClose) { e.preventDefault(); closeTab(tabClose.dataset.tabClose); return; }
+  const tabBtn = e.target.closest('[data-tab]');
+  if (tabBtn) {
+    e.preventDefault();
+    const id = tabBtn.dataset.tab;
+    if (state.app !== id) { openTab(id); navigate(id); }
+    return;
+  }
+
+  // back to Today view (home pane stays on the left)
+  if (e.target.closest('[data-close]')) { navigate(null, { replace: true }); return; }
 
   // notifications
   const notif = e.target.closest('[data-notif]');
@@ -1116,22 +1173,21 @@ document.addEventListener('click', (e) => {
   }
   const quick = e.target.closest('[data-quick]');
   if (quick) { unlockThen(quick.dataset.quick); return; }
+  const quickOpen = e.target.closest('#island [data-open]');
+  if (quickOpen) { closeIsland(); navigate(quickOpen.dataset.open); return; }
 
-  // page dots
-  const dot = e.target.closest('[data-dot]');
-  if (dot) { setPage(+dot.dataset.dot); return; }
-
-  // open an app
+  // open an app as a tab
   const opener = e.target.closest('[data-open]');
   if (opener) {
     e.preventDefault();
     const id = opener.dataset.open;
     if (state.app === id) return;
+    if (!state.unlocked) { unlockThen(id); return; }
     navigate(id);
     return;
   }
 
-  // tapping the lock wallpaper unlocks
+  // tapping the foldable's lock wallpaper unfolds it
   if (e.target.closest('#lock') && !e.target.closest('.notif, .qbtn, #island')) unlockThen(null);
 });
 
@@ -1162,23 +1218,14 @@ lockEl.addEventListener('touchend', (e) => {
   if (dy < -48 && Math.abs(dx) < 90 && !e.target.closest('.notif.expanded')) unlockThen(null);
 }, { passive: true });
 
-// home pager swipe
-let pStart = null;
-homeEl.addEventListener('touchstart', (e) => {
-  if (state.app) return;
-  const t = e.touches[0]; pStart = { x: t.clientX, y: t.clientY };
-}, { passive: true });
-homeEl.addEventListener('touchend', (e) => {
-  if (!pStart || state.app || !state.unlocked) return;
-  const t = e.changedTouches[0];
-  const dx = t.clientX - pStart.x, dy = t.clientY - pStart.y;
-  pStart = null;
-  if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.3) {
-    setPage(dx < 0 ? Math.min(1, state.page + 1) : Math.max(0, state.page - 1));
-  }
-}, { passive: true });
-
 // keyboard
+function cycleTab(dir) {
+  if (state.tabs.length < 2) return;
+  const i = state.tabs.indexOf(state.app);
+  const next = state.tabs[(i + dir + state.tabs.length) % state.tabs.length];
+  if (next && next !== state.app) { openTab(next); navigate(next, { replace: true }); }
+}
+
 document.addEventListener('keydown', (e) => {
   const tag = (e.target.tagName || '').toLowerCase();
   if (tag === 'input' || tag === 'textarea') return;
@@ -1192,12 +1239,12 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (state.lightboxOpen) { closeLightbox(); return; }
     if (state.islandOpen) { closeIsland(); return; }
-    if (state.app) { e.preventDefault(); navigate(null); }
+    if (state.app) { e.preventDefault(); closeTab(state.app); }
     return;
   }
-  if (state.islandOpen || state.app) return;
-  if (e.key === 'ArrowRight') { e.preventDefault(); setPage(1); }
-  if (e.key === 'ArrowLeft') { e.preventDefault(); setPage(0); }
+  if (state.islandOpen) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); cycleTab(1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); cycleTab(-1); }
 });
 
 // back / forward
@@ -1205,9 +1252,12 @@ window.addEventListener('popstate', () => applyRoute(currentRoute()));
 
 /* ------------------------------------------------------------------ fit + boot */
 function fit() {
-  if (window.innerWidth <= 600) { document.documentElement.style.removeProperty('--s'); return; }
-  const s = Math.min(1, (window.innerHeight - 36) / 878, (window.innerWidth - 40) / 419);
-  document.documentElement.style.setProperty('--s', Math.max(0.45, s).toFixed(4));
+  if (window.innerWidth <= 760) { document.documentElement.style.removeProperty('--s'); return; }
+  const rail = window.innerWidth > 1180 ? 252 + 48 : 0;
+  const availW = window.innerWidth - rail - 52;
+  const availH = window.innerHeight - 36;
+  const s = Math.min(1.06, availH / 716, availW / 1008);
+  document.documentElement.style.setProperty('--s', Math.max(0.4, s).toFixed(4));
 }
 window.addEventListener('resize', fit);
 
@@ -1215,15 +1265,17 @@ function boot() {
   renderLock();
   renderHome();
   renderIsland();
-  renderRail();
+  renderEmpty();
+  updateTabs();
   tick();
   fit();
+  duoEl.inert = true;
   homeEl.inert = true;
   lockEl.inert = false;
 
   // honour a deep link on load
   const id = currentRoute();
-  if (id) { doUnlock(); openApp(id); }
+  if (id) { doUnlock(); openTab(id); }
   else if (location.hash) { history.replaceState(null, '', location.pathname + location.search); }
 }
 boot();
