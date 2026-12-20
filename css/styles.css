@@ -155,7 +155,7 @@ html:not([data-mode]) .screen{width:100%;
 [data-mode=pad] .wp:not(.wp--subject){background:radial-gradient(44% 66% at 50% 48%,#7a1fe033,#0000 74%),#000}
 [data-mode=pad] .wp__frame{mask-image:radial-gradient(ellipse 60% 92% at 50% 46%,#000 34%,#0000 80%);
   -webkit-mask-image:radial-gradient(ellipse 60% 92% at 50% 46%,#000 34%,#0000 80%)}
-[data-mode=pad] .lock .wp__frame{top:128px}
+[data-mode=pad] .lock .wp__frame{top:60px}
 
 .sb{z-index:8;
   pointer-events:none;
