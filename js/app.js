@@ -1,4 +1,4 @@
-import { profile, projects, siteStats, toolkit } from './data.js';
+import { profile, projects, siteStats, toolkit, site } from './data.js';
 import { SPRITE, icon } from './icons.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -8,8 +8,23 @@ const enc = encodeURIComponent;
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const BACK = '<svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg>';
 const ARROW = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2.5h6v6M9.5 2.5l-7 7"/></svg>';
-const HOME_TITLE = 'Rahul — Production Manager & Operations Builder';
-const GITHUB = 'https://github.com/u0794675-del';
+const HOME_TITLE = site.title;
+const GITHUB = site.dock.github;
+
+const TOKENS = {
+  projects: siteStats.projects,
+  inDailyUse: siteStats.inDailyUse,
+  domains: siteStats.domains,
+  location: profile.location,
+  languages: (profile.languages || []).join(', '),
+  name: profile.name,
+  role: profile.role,
+  roleSub: profile.roleSub,
+  email: profile.email,
+  phone: profile.phone,
+  toolsAI: (profile.toolsAI || []).join(', '),
+};
+const fill = (s = '', extra = {}) => String(s).replace(/\{(\w+)\}/g, (m, k) => (k in extra ? extra[k] : k in TOKENS ? TOKENS[k] : m));
 
 document.body.insertAdjacentHTML('afterbegin', SPRITE);
 
@@ -30,43 +45,16 @@ const bannerBody = $('#banner-body');
 
 /* ---------------- Process Lab constants ---------------- */
 
-const LAB_BASE = { acc: 82.0, uph: 34.0, cycle: 14.0, rew: 9.5 };
-
-const LEVERS = [
-  { phase: 'Measure', c: '#3b9dff', title: 'Barcode scan at dispatch', d: { acc: 9.5, uph: -1.5, cycle: 0.8, rew: -4.2 } },
-  { phase: 'Measure', c: '#3b9dff', title: 'Daily cycle count', d: { acc: 2.6, uph: -0.6, cycle: 0.1, rew: -1.2 } },
-  { phase: 'Analyze', c: '#ffb020', title: 'Root-cause follow-up', d: { acc: 1.5, uph: 1.2, cycle: -0.3, rew: -0.9 } },
-  { phase: 'Improve', c: '#16c79a', title: '5S + labelled bin locations', d: { acc: 1.8, uph: 5.0, cycle: -2.1, rew: -1.5 } },
-  { phase: 'Control', c: '#b48bff', title: 'SOP checklist every shift', d: { acc: 2.8, uph: 2.5, cycle: -0.4, rew: -1.6 } },
-];
-
-const KPIS = [
-  { key: 'acc', label: 'Dispatch accuracy', unit: '%', good: 'up', c: '#22dcab', c2: '#0f8f7a', bar: (v) => v },
-  { key: 'uph', label: 'Units / worker / hr', unit: '', good: 'up', c: '#4db2ff', c2: '#1b5fd8', bar: (v) => (v / 46) * 100 },
-  { key: 'cycle', label: 'Order cycle time', unit: 'min', good: 'down', c: '#ffcf5c', c2: '#d97a0c', bar: (v) => ((16.5 - v) / 4.5) * 100 },
-  { key: 'rew', label: 'Rework', unit: '%', good: 'down', c: '#c79bff', c2: '#6b46e5', bar: (v) => ((12 - v) / 12) * 100 },
-];
-
-const QUIZ = [
-  {
-    q: 'What does the dispatch accuracy KPI count?',
-    opts: ['Orders packed per hour', 'Dispatches with the right item and quantity', 'Total orders shipped'],
-    a: 1,
-    fb: 'Dispatch accuracy is the share of dispatches that went out with the right item and the right quantity. It is not a speed measure.',
+const LAB_BASE = { ...site.lab.base };
+const LEVERS = site.lab.levers;
+const KPIS = site.lab.kpis.map((k) => ({
+  ...k,
+  bar: (v) => {
+    const t = ((v - k.min) / (k.max - k.min)) * 100;
+    return k.invert ? 100 - t : t;
   },
-  {
-    q: 'Output is up and the team is hitting target — but rework doubled. What is the right first move?',
-    opts: ['Celebrate the output number', 'Add another shift', 'Treat the rework as a hidden cost and find its cause'],
-    a: 2,
-    fb: 'Target achieved with rising rework hides extra labour, material and re-packing. Find the cause before booking the win.',
-  },
-  {
-    q: 'Which KPI directly tells you how productive each worker is?',
-    opts: ['Units / worker / hour', 'Order cycle time', 'Target vs actual production'],
-    a: 0,
-    fb: 'Units per worker per hour ties output to the people on the floor — the cleanest read on productivity.',
-  },
-];
+}));
+const QUIZ = site.lab.quiz;
 
 const state = {
   unlocked: false,
@@ -80,13 +68,7 @@ const state = {
 
 /* ---------------- home screen ---------------- */
 
-const LIVE = {
-  slug: 'aaradhya-smart-wms',
-  title: 'Smart WMS',
-  sub: '· Production',
-  state: 'Live in daily operation',
-  steps: ['Inward', 'QC & Putaway', 'Pick · Pack', 'Dispatch'],
-};
+const LIVE = site.live;
 
 function laHTML(variant) {
   const n = LIVE.steps.length;
@@ -103,10 +85,10 @@ function laHTML(variant) {
 }
 
 const TILES = [
-  { id: 'hire', area: 'hire', label: 'Your Project', ic: 'hire' },
+  { id: 'hire', area: 'hire', label: site.hire.heading, ic: 'hire' },
   ...projects.map((p) => ({ id: p.slug, area: p.icon, label: p.short || p.name, ic: p.icon })),
-  { id: 'lab', area: 'lab', label: 'Process Lab', ic: 'lab' },
-  { id: 'toolkit', area: 'toolkit', label: 'Toolkit', ic: 'toolkit' },
+  { id: 'lab', area: 'lab', label: site.lab.heading, ic: 'lab' },
+  { id: 'toolkit', area: 'toolkit', label: site.toolkit.heading, ic: 'toolkit' },
 ];
 
 const DOMAIN_KEY = {
@@ -132,12 +114,13 @@ function ringsHTML() {
 }
 
 function notesHTML() {
+  const n = site.notes;
   return `<div class="nw">
-    <p class="nw__app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 5v11h14V8H5Zm2 3h10v1.6H7V11Zm0 3.4h7V16H7v-1.6Z"></path></svg>Notes</p>
-    <p class="nw__title">Hi, I'm Rahul 👋</p>
-    <p class="nw__body">Operations &amp; process control by day. I turn paper-and-spreadsheet processes into systems people actually use — ${siteStats.projects} builds so far, ${siteStats.inDailyUse} running daily.</p>
-    <p class="nw__body nw__more">${esc(profile.location)} · ${profile.languages.join(', ')}</p>
-    <p class="nw__time">Today</p>
+    <p class="nw__app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 5v11h14V8H5Zm2 3h10v1.6H7V11Zm0 3.4h7V16H7v-1.6Z"></path></svg>${esc(n.app)}</p>
+    <p class="nw__title">${esc(fill(n.title))}</p>
+    <p class="nw__body">${esc(fill(n.body))}</p>
+    <p class="nw__body nw__more">${esc(fill(n.more))}</p>
+    <p class="nw__time">${esc(fill(n.time))}</p>
   </div>`;
 }
 
@@ -148,9 +131,9 @@ function stimeHTML() {
   const max = Math.max(...entries.map(([, n]) => n));
   const bars = entries.map(([d, n]) => `<li style="--h:${(n / max).toFixed(3)}"><span>${(DOMAIN_KEY[d] || [d[0]])[0]}</span></li>`).join('');
   return `<div class="st"><div class="st__main">
-    <p class="st__k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v5.2L13.4 12 18 16.8V22H6v-5.2l4.6-4.8L6 7.2V2Zm2 2v2.4l4 4.2 4-4.2V4H8Z"></path></svg>The field</p>
-    <p class="st__avg">${siteStats.projects} builds</p>
-    <p class="st__sub">${siteStats.domains} domains · ${siteStats.inDailyUse} live daily</p>
+    <p class="st__k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v5.2L13.4 12 18 16.8V22H6v-5.2l4.6-4.8L6 7.2V2Zm2 2v2.4l4 4.2 4-4.2V4H8Z"></path></svg>${esc(fill(site.widgets.fieldTitle))}</p>
+    <p class="st__avg">${esc(fill(site.widgets.fieldAvg))}</p>
+    <p class="st__sub">${esc(fill(site.widgets.fieldSub))}</p>
     <ol class="st__bars" aria-hidden="true">${bars}</ol>
   </div></div>`;
 }
@@ -191,7 +174,7 @@ function renderLockFeed() {
 
 function renderIsland() {
   islandEl.innerHTML = `
-    <button type="button" class="island__toggle" aria-label="Smart WMS — live activity" aria-expanded="false"></button>
+    <button type="button" class="island__toggle" aria-label="${esc(LIVE.title)} — live activity" aria-expanded="false"></button>
     <div class="island__compact" aria-hidden="true">${icon('wms')}<span class="island__state is-live"><i></i>Live</span></div>
     <a class="island__expanded" href="#/${LIVE.slug}" data-open="${LIVE.slug}" inert>${laHTML('la--island')}</a>`;
 }
@@ -427,16 +410,16 @@ function buildProject(p) {
   ];
   const feats = (p.features || []).slice(0, 5).map((f) => `<p class="store__feat">• ${esc(f)}</p>`).join('');
   const metrics = (p.metrics || []).length
-    ? `<section class="store__section"><h2>By the numbers</h2><p class="store__meta">Counted from the build — nothing rounded up, nothing estimated.</p><div class="mets">${p.metrics.map((m) => `<div class="met"><b>${esc(m.value)}</b><span>${esc(m.label)}</span><small>${esc(m.basis)}</small></div>`).join('')}</div></section>`
+    ? `<section class="store__section"><h2>By the numbers</h2><p class="store__meta">${esc(fill(site.project.numbersMeta))}</p><div class="mets">${p.metrics.map((m) => `<div class="met"><b>${esc(m.value)}</b><span>${esc(m.label)}</span><small>${esc(m.basis)}</small></div>`).join('')}</div></section>`
     : '';
   const future = (p.future || []).length
     ? `<section class="store__section"><h2>What's next</h2><ul class="store__list">${p.future.map((f) => `<li>${esc(f)}</li>`).join('')}</ul></section>`
     : '';
   const shots = (p.shots || []).length
-    ? `<section class="store__section" id="preview"><h2>Preview</h2><p class="store__meta">Phone-size mockups drawn from the app's own screens — a written case study, not a live demo.</p><div class="shots">${p.shots.map((s, i) => `<div class="shots__item"><img src="${s}" alt="${esc(p.name)} screen ${i + 1}" width="390" height="844" loading="lazy" decoding="async"></div>`).join('')}</div></section>`
+    ? `<section class="store__section" id="preview"><h2>Preview</h2><p class="store__meta">${esc(fill(site.project.previewMeta))}</p><div class="shots">${p.shots.map((s, i) => `<div class="shots__item"><img src="${s}" alt="${esc(p.name)} screen ${i + 1}" width="390" height="844" loading="lazy" decoding="async"></div>`).join('')}</div></section>`
     : '';
   const info = infoHTML([
-    ['Provider', 'Rahul · Gurugram, Haryana'],
+    ['Provider', fill(site.project.provider)],
     ['Category', p.domain],
     ['Status', p.status],
     ['Year', p.year],
@@ -492,26 +475,24 @@ ROUTES.about = {
   html() {
     const exp = profile.experience[0];
     const pick = [0, 1, 2, 4, 5];
-    const about = profile.aboutNote.replace(/^Hi, I'm Rahul 👋\s*/, '');
+    const A = site.about;
+    const heading = fill(A.heading);
+    const about = profile.aboutNote.startsWith(heading) ? profile.aboutNote.slice(heading.length).trim() : profile.aboutNote;
+    const hireLine = esc(fill(A.hireLine)).replace('Tell me what you need', '<a href="#/hire" data-open="hire">Tell me what you need</a>');
     return `${navHTML(true)}
     <article class="note">
       <p class="note__date" data-clock="note-date"></p>
-      <h1>Hi, I'm Rahul 👋</h1>
-      <p>${esc(profile.oneLiner)}</p>
-      <p>${esc(about)}</p>
-      <p>Based in ${esc(profile.location)}. ${profile.languages.join(' and ')}.</p>
+      <h1>${esc(heading)}</h1>
+      <p>${esc(fill(profile.oneLiner))}</p>
+      <p>${esc(fill(about))}</p>
+      <p>${esc(fill(A.basedLine))}</p>
 
       <h2>Work with me</h2>
-      <p>By day I'm a ${esc(profile.role)} working on ${esc(profile.roleSub)}. I'm open to Production &amp; Operations roles — and to building internal tools for teams whose work still runs on paper and spreadsheets.</p>
+      <p>${esc(fill(A.workPara))}</p>
       <ul>
-        <li>Production planning, target tracking, manpower allocation and work distribution</li>
-        <li>Process and quality control, SOP compliance and standardised work</li>
-        <li>5S, Kaizen and continuous improvement on the floor</li>
-        <li>Inventory and material control — physical-versus-system verification, variance investigation, corrective action</li>
-        <li>Root-cause analysis for recurring errors, wrong-item dispatches, rework and delays</li>
-        <li>Daily, weekly and monthly reporting in Excel and Google Sheets</li>
+        ${(A.workBullets || []).map((b) => `<li>${esc(fill(b))}</li>`).join('\n        ')}
       </ul>
-      <p>Hiring, or have a process that needs a system? <a href="#/hire" data-open="hire">Tell me what you need</a> — or just email.</p>
+      <p>${hireLine}</p>
       <p class="note__meta">${esc(profile.location)} · ${profile.languages.join(', ')} · ${esc(profile.openTo)}</p>
       <div class="note__contacts" style="margin-top:12px">
         <a class="note__contact" href="mailto:${profile.email}">Email</a>
@@ -520,40 +501,31 @@ ROUTES.about = {
         <a class="note__contact" href="${GITHUB}" target="_blank" rel="noopener">GitHub ${ARROW}</a>
       </div>
 
-      <h2>Open to collaborate on</h2>
+      <h2>${esc(A.collabTitle)}</h2>
       <ul class="note__checks">
-        <li>Production &amp; operations roles — planning, process control, quality, dispatch</li>
-        <li>Process documentation — SOPs, checklists, audit formats, MIS reports</li>
-        <li>Internal tools for daily operations — inventory, attendance, billing, dispatch tracking</li>
-        <li>Improvement projects — 5S, Kaizen, root-cause studies, error and rework reduction</li>
+        ${(A.collab || []).map((b) => `<li>${esc(fill(b))}</li>`).join('\n        ')}
       </ul>
 
-      <h2>What I'm building</h2>
+      <h2>${esc(A.buildingTitle)}</h2>
       <ul>
         ${projects.map((p) => `<li><a href="#/${p.slug}" data-open="${p.slug}">${esc(p.name)}</a> — ${esc(p.tagline)}</li>`).join('')}
       </ul>
 
-      <h2>Experience</h2>
+      <h2>${esc(A.experienceTitle)}</h2>
       <p><strong>${esc(exp.role)}</strong><br>${esc(exp.period)} · ${esc(exp.place)}</p>
-      <ul>${pick.map((i) => `<li>${esc(exp.bullets[i])}</li>`).join('')}</ul>
+      <ul>${pick.filter((i) => exp.bullets[i]).map((i) => `<li>${esc(exp.bullets[i])}</li>`).join('')}</ul>
 
-      <h2>Stack &amp; strengths</h2>
+      <h2>${esc(A.stackTitle)}</h2>
       <ul>
-        <li><strong>Operations:</strong> production planning, manpower allocation, process &amp; quality control, SOP compliance, 5S / Kaizen, inventory control, root-cause analysis, MIS reporting.</li>
-        <li><strong>Builds:</strong> TypeScript, Python, SQL · Node.js, Fastify, FastAPI · PostgreSQL, SQLite · React, Next.js · Excel and PDF tooling.</li>
-        <li><strong>AI-assisted:</strong> ${profile.toolsAI.join(', ')} — used for drafting and building; every change reviewed at the code level.</li>
+        ${(A.stack || []).map((s) => `<li><strong>${esc(s.label)}:</strong> ${esc(fill(s.text))}</li>`).join('\n        ')}
       </ul>
 
-      <h2>Education</h2>
+      <h2>${esc(A.educationTitle)}</h2>
       <p>${esc(profile.education.degree)} — ${esc(profile.education.board)}, ${esc(profile.education.year)} · ${esc(profile.education.detail)}</p>
 
-      <h2>Ask me about</h2>
+      <h2>${esc(A.askTitle)}</h2>
       <ul>
-        <li>Inventory audit formats and physical-versus-system reconciliation</li>
-        <li>Cutting dispatch errors and rework with simple controls</li>
-        <li>5S, Kaizen and SOP compliance on the floor</li>
-        <li>Turning a spreadsheet process into an internal tool</li>
-        <li>What it's actually like to run an AI-assisted build</li>
+        ${(A.ask || []).map((b) => `<li>${esc(fill(b))}</li>`).join('\n        ')}
       </ul>
     </article>`;
   },
@@ -568,53 +540,43 @@ function chipsHTML(name, values, type = 'radio') {
 ROUTES.hire = {
   title: 'Your Project — Let\'s talk · Rahul',
   html() {
+    const H = site.hire;
+    const subject = fill(H.formSubject);
     return `${navHTML()}
     <div class="store yourapp">
-      ${storeHead('hire', 'Your Project', 'Hiring, or a process to fix? Let\'s talk.', `<button class="btn-get" type="button" data-scroll-to="brief">Start</button><button class="btn-ghost" type="button" data-scroll-to="offer">What I bring ${ARROW}</button>`)}
-      ${tilesHTML([
-        ['Open to', 'Roles', 'production & ops'],
-        ['Based', 'Gurugram', 'Haryana'],
-        ['Experience', '3+ yrs', 'operations'],
-        ['Builds', `${siteStats.projects} apps`, `${siteStats.inDailyUse} in daily use`],
-      ])}
+      ${storeHead('hire', H.heading, fill(H.subtitle), `<button class="btn-get" type="button" data-scroll-to="brief">Start</button><button class="btn-ghost" type="button" data-scroll-to="offer">What I bring ${ARROW}</button>`)}
+      ${tilesHTML((H.tiles || []).map((t) => [fill(t[0]), fill(t[1]), fill(t[2] || '')]))}
       <section class="store__section">
         <h2>Description</h2>
         <div class="store__desc" style="margin-top:10px">
-          <p>Hiring for production or operations — or have a process that still runs on paper?</p>
-          <p>I'm Rahul. I've spent 3+ years in operations — inventory audits, dispatch and packing, SOP compliance, root-cause follow-up — and I build the systems that fix the gaps I find. That mix is what I'd bring to your team: someone who measures the actual, finds the constraint, fixes it, and then controls the gain with reports people actually read.</p>
-          <p>This page is the short version. Tell me what you need in the brief below and I'll reply honestly — including when I'm not the right fit.</p>
+          ${(H.desc || []).map((p) => `<p>${esc(fill(p))}</p>`).join('\n          ')}
         </div>
       </section>
 
       <section class="store__section" id="offer">
-        <h2>Not sure where to start?</h2>
+        <h2>${esc(H.offerTitle)}</h2>
         <div class="yourapp__offer" style="margin-top:12px">
-          <span class="yourapp__price">Free</span>
+          <span class="yourapp__price">${esc(fill(H.offer.price))}</span>
           <div class="yourapp__offer__body">
-            <h2>Just ask</h2>
-            <p>Send a short note about the role or the process that's giving you trouble. I'll reply with honest thoughts on whether I can help — no pitch, no invented numbers.</p>
-            <a class="btn-get yourapp__cta" href="${mailTo("Hello from Rahul's portfolio", 'Hi Rahul,\n\nI saw your portfolio and wanted to ask...\n\n')}">Send a note</a>
+            <h2>${esc(fill(H.offer.title))}</h2>
+            <p>${esc(fill(H.offer.text))}</p>
+            <a class="btn-get yourapp__cta" href="${mailTo(subject, 'Hi Rahul,\n\nI saw your portfolio and wanted to ask...\n\n')}">${esc(H.offer.cta)}</a>
           </div>
         </div>
       </section>
 
       <section class="store__section">
-        <h2>How it works</h2>
+        <h2>${esc(H.stepsTitle)}</h2>
         <ol class="yourapp__steps">
-          <li><strong>Intro call</strong><p>20–30 minutes. What the role or process looks like, what's going wrong, and what "better" means to you.</p></li>
-          <li><strong>Walk the floor</strong><p>I look at the actual flow: where paper changes hands, where counts drift, where delays pile up.</p></li>
-          <li><strong>Scope &amp; plan</strong><p>A short written plan — what to fix first, what it needs, and what it should not include.</p></li>
-          <li><strong>Build / improve</strong><p>SOPs, checklists and reports — or an internal tool when a spreadsheet has reached its limit.</p></li>
-          <li><strong>Handover</strong><p>The people doing the work get trained on it, with documentation they'll actually open.</p></li>
-          <li><strong>After</strong><p>A follow-up check to see whether the change held — and honest numbers on what's still unfixed.</p></li>
+          ${(H.steps || []).map((s) => `<li><strong>${esc(fill(s.title))}</strong><p>${esc(fill(s.text))}</p></li>`).join('\n          ')}
         </ol>
-        <div class="yourapp__note"><strong>Honest by default</strong>No inflated numbers, no invented case studies. Every project on this phone is labelled Production, Internal Tool, In Progress or Prototype — and the AI-assisted parts are labelled too.</div>
+        <div class="yourapp__note"><strong>${esc(H.noteTitle)}</strong>${esc(fill(H.noteText))}</div>
       </section>
 
       <section class="store__section" id="brief">
-        <h2>Tell me about your role or your process</h2>
-        <p class="store__meta">Answer what you can. Nothing is sent until you press Send in your mail app.</p>
-        <form class="yourapp__form" data-brief data-subject="Hello from Rahul's portfolio">
+        <h2>${esc(H.formTitle)}</h2>
+        <p class="store__meta">${esc(fill(H.formMeta))}</p>
+        <form class="yourapp__form" data-brief data-subject="${esc(subject)}">
           <fieldset class="yourapp__q" data-q="need" data-label="What do you need?" data-lead="true">
             <legend><span class="yourapp__n">1</span>What do you need?</legend>
             <textarea name="need" rows="4" placeholder="A role you're hiring for, or a process that's giving you trouble — a few sentences is enough"></textarea>
@@ -653,7 +615,7 @@ ROUTES.hire = {
       </section>
 
       ${linksHTML([
-        ['Email Rahul', `href="mailto:${profile.email}?subject=${enc("Hello from Rahul's portfolio")}"`],
+        ['Email Rahul', `href="mailto:${profile.email}?subject=${enc(subject)}"`],
         [`Call ${esc(profile.phone)}`, `href="tel:${profile.phoneRaw}"`],
         ['Rahul on LinkedIn', `href="${profile.linkedin}" target="_blank" rel="noopener"`],
         ['Back to the Home Screen', 'href="#/" data-close'],
@@ -771,9 +733,11 @@ ROUTES.lab = {
   html() {
     const on = state.lab.filter(Boolean).length;
     const v = labValues();
+    const L = site.lab;
+    const baseMeta = L.baseMeta || ('Baseline line: ' + KPIS.map((k) => `${fmtVal(LAB_BASE[k.key])}${k.unit === '%' ? '%' : k.unit ? ' ' + k.unit : ''} ${k.label.toLowerCase()}`).join(', ') + '.');
     return `${navHTML()}
     <div class="store yourapp">
-      ${storeHead('lab', 'Process Lab', 'A shift simulator for a pack-and-dispatch line.', `<button class="btn-get" type="button" data-scroll-to="levers">Start</button><button class="btn-ghost" type="button" data-scroll-to="check">Quick check ${ARROW}</button>`)}
+      ${storeHead('lab', L.heading, fill(L.subtitle), `<button class="btn-get" type="button" data-scroll-to="levers">Start</button><button class="btn-ghost" type="button" data-scroll-to="check">Quick check ${ARROW}</button>`)}
       ${tilesHTML([
         ['Levers', String(LEVERS.length), 'across the loop'],
         ['KPIs', String(KPIS.length), 'on one board'],
@@ -783,15 +747,13 @@ ROUTES.lab = {
       <section class="store__section">
         <h2>Description</h2>
         <div class="store__desc" style="margin-top:10px">
-          <p>A shift simulator for a pack-and-dispatch line: five operational levers, four KPIs, one improvement loop.</p>
-          <p>Switch levers on and watch accuracy, units per worker per hour, cycle time and rework move together. Every lever has a cost as well as a gain — the board shows you both.</p>
-          <p>Not a claim of measured results — a teaching model of how controls interact on a typical line. The numbers are illustrative; the order of steps is not.</p>
+          ${(L.desc || []).map((p) => `<p>${esc(fill(p))}</p>`).join('\n          ')}
         </div>
       </section>
 
       <section class="store__section" id="board">
         <h2>The board</h2>
-        <p class="store__meta">Baseline line: 82% accuracy, 34 units/worker/hr, 14 min cycle, 9.5% rework.</p>
+        <p class="store__meta">${esc(fill(baseMeta))}</p>
         <div class="lab-kpis" data-lab-kpis style="margin-top:12px">${kpiCards(v)}</div>
         <div class="track-key"><span><i></i>Now</span><span><em></em>Baseline</span><span>Illustrative model numbers</span></div>
       </section>
@@ -807,17 +769,17 @@ ROUTES.lab = {
       </section>
 
       <section class="store__section" id="how">
-        <h2>Why this exists</h2>
-        <p class="store__meta">The same loop runs through my day job and every system on this phone: MEASURE the actual, ANALYZE the constraint, IMPROVE it, CONTROL the gain.</p>
+        <h2>${esc(L.whyTitle)}</h2>
+        <p class="store__meta">${esc(fill(L.whyMeta))}</p>
         <ol class="yourapp__steps" style="margin-top:16px">
           ${profile.framework.map((f) => `<li><strong>${esc(f.title)}</strong><p>${esc(f.text)}</p></li>`).join('')}
         </ol>
-        <div class="yourapp__note"><strong>Remember</strong>The KPI numbers in this lab are an illustrative model. They are not measurements from a real line, and they are not promises for yours.</div>
+        <div class="yourapp__note"><strong>${esc(L.whyNoteTitle)}</strong>${esc(fill(L.whyNoteText))}</div>
       </section>
 
       <section class="store__section" id="check">
-        <h2>Quick check</h2>
-        <p class="store__meta">${QUIZ.length} questions on how the board behaves.</p>
+        <h2>${esc(L.quizTitle)}</h2>
+        <p class="store__meta">${esc(fill(L.quizMeta, { count: QUIZ.length }))}</p>
         <div class="quiz" data-quiz-wrap style="margin-top:12px">${quizHTML()}</div>
       </section>
 
@@ -853,9 +815,10 @@ ROUTES.toolkit = {
       }).join('');
       return `<div class="tk-group"><h3>${esc(g.group)}<small>${g.items.length} item${g.items.length === 1 ? '' : 's'}</small></h3><div class="tk-items">${chips}</div></div>`;
     }).join('');
+    const K = site.toolkit;
     return `${navHTML()}
     <div class="store yourapp">
-      ${storeHead('toolkit', 'Toolkit', 'What actually shows up in the builds — and how I use it.', `<button class="btn-get" type="button" data-open="lab">Process Lab</button><button class="btn-ghost" type="button" data-open="about">About Rahul ${ARROW}</button>`)}
+      ${storeHead('toolkit', K.heading, fill(K.subtitle), `<button class="btn-get" type="button" data-open="lab">${esc(site.lab.heading)}</button><button class="btn-ghost" type="button" data-open="about">About Rahul ${ARROW}</button>`)}
       ${tilesHTML([
         ['Groups', String(toolkit.length), 'stack areas'],
         ['In the builds', String(used), `items · ${siteStats.projects} stacks`],
@@ -865,41 +828,38 @@ ROUTES.toolkit = {
       <section class="store__section">
         <h2>Description</h2>
         <div class="store__desc" style="margin-top:10px">
-          <p>What actually shows up in the builds — and how I use it.</p>
-          <p>Every item here comes from the stack and tooling of the ${siteStats.projects} projects on this phone, plus the everyday tools of my operations job. The badge on a chip is how many project stacks list it.</p>
+          ${(K.desc || []).map((p) => `<p>${esc(fill(p))}</p>`).join('\n          ')}
         </div>
-        <div class="yourapp__note"><strong>Read this first</strong>Most of these builds were AI-assisted — Qoder, Codex and ChatGPT for drafting and generating structure, with every change reviewed at the code level. This list is what appears in the builds, not a claim of expert-level mastery of every item.</div>
+        <div class="yourapp__note"><strong>${esc(K.noteTitle)}</strong>${esc(fill(K.noteText))}</div>
       </section>
 
       <section class="store__section">
-        <h2>In the builds</h2>
-        <p class="store__meta">Badge = how many of the ${siteStats.projects} project stacks list that item.</p>
+        <h2>${esc(K.groupsTitle)}</h2>
+        <p class="store__meta">${esc(fill(K.groupsMeta))}</p>
         ${groups}
       </section>
 
       <section class="store__section">
-        <h2>Everyday operations toolkit</h2>
-        <p class="store__meta">The tools of the day job — audits, reports and coordination.</p>
+        <h2>${esc(K.opsTitle)}</h2>
+        <p class="store__meta">${esc(fill(K.opsMeta))}</p>
         ${pillsHTML(profile.techSkills)}
       </section>
 
       <section class="store__section">
-        <h2>AI tools I build with</h2>
-        <p class="store__meta">Used for drafting and generating structure; every change reviewed at the code level.</p>
+        <h2>${esc(K.aiTitle)}</h2>
+        <p class="store__meta">${esc(fill(K.aiMeta))}</p>
         ${pillsHTML(profile.toolsAI, true)}
       </section>
 
       <section class="store__section">
-        <h2>How a build usually goes</h2>
+        <h2>${esc(K.howTitle)}</h2>
         <ol class="yourapp__steps">
-          <li><strong>Describe the operation</strong><p>Write down the real flow first: who touches what, where paper changes hands, where counts drift.</p></li>
-          <li><strong>Build in small, testable pieces</strong><p>One workflow at a time — inward, then dispatch, then reports — each piece tested against the real case.</p></li>
-          <li><strong>Review, break, fix + label honestly</strong><p>AI-assisted code gets read line by line. Then it gets a status label that says exactly how far it really got.</p></li>
+          ${(K.how || []).map((s) => `<li><strong>${esc(fill(s.title))}</strong><p>${esc(fill(s.text))}</p></li>`).join('\n          ')}
         </ol>
       </section>
 
       ${linksHTML([
-        ['Open Process Lab', 'href="#/lab" data-open="lab"'],
+        [`Open ${esc(site.lab.heading)}`, 'href="#/lab" data-open="lab"'],
         ['Open Your Project — tell me what you need', 'href="#/hire" data-open="hire"'],
         ['Back to the Home Screen', 'href="#/" data-close'],
       ])}
