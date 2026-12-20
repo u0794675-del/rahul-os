@@ -77,6 +77,9 @@ const icons = [
     <path d="M31 20c5-3 11-2 14 3l5 9c2 4 1 8-2 11l-5 5c4 8 10 14 18 18l5-5c3-3 7-4 11-2l9 5c5 3 6 9 3 14-4 6-10 9-18 8-22-3-42-23-45-45-1-8 1-16 5-21z" fill="#fff"/>`],
   ['linkedin', ['#5aaeff', '#1e7be8', '#0a4fb8'], `
     <text x="50" y="65.5" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif" font-weight="800" font-size="42" letter-spacing="-1" fill="#fff">in</text>`],
+  ['hire', ['#c9a6ff', '#8d54f6', '#5a23c9'], `
+    <path d="M36.5 39c0-7.8 5.7-13.5 13.6-13.5 7.9 0 13.4 5.2 13.4 12.2 0 5.6-2.8 9.1-7.8 12.3-4 2.6-5.4 4.7-5.4 8.5" ${S} stroke-width="6.8"/>
+    <circle cx="50" cy="73.5" r="4.6" fill="#fff"/>`],
 ];
 
 export const SPRITE = `<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs>

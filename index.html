@@ -3,76 +3,139 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Rahul OS — Production Manager · Operations &amp; Process Control</title>
-  <meta name="description" content="Rahul — Production Manager and Operations & AI Automation Builder in Gurugram. Unfold the phone: 13 real projects and every app opens as a tab on one screen — plus a process simulator, the toolkit and a one-page résumé.">
-  <meta name="theme-color" content="#05070a">
+  <title>Rahul — Production Manager &amp; Operations Builder</title>
+  <meta name="description" content="Rahul — Production Manager, Operations &amp; Process Control, Gurugram. Unlock the phone: 13 real builds with honest status labels, a process simulator, the toolkit and a one-page résumé.">
+  <meta name="theme-color" content="#050307">
+  <meta property="og:title" content="Rahul — Production Manager &amp; Operations Builder">
+  <meta property="og:description" content="Unlock the phone: 13 real builds, a process simulator, the toolkit and a one-page résumé.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/portrait.jpg">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preload" as="image" href="assets/wallpaper.jpg">
+  <link rel="preload" as="image" href="assets/portrait.jpg">
   <link rel="stylesheet" href="css/styles.css">
+  <script>
+    (function () {
+      var d = document.documentElement;
+      function fit() {
+        var w = window.innerWidth, h = window.innerHeight, mode, s, lh = 852;
+        if (w >= 768 && w / h >= 1.05) { mode = 'pad'; s = Math.min((w - 80) / 1238, (h - 56) / 878); }
+        else if (w >= 600) { mode = 'framed'; s = Math.min((w - 64) / 421, (h - 48) / 880); }
+        else { mode = 'phone'; s = w / 393; lh = h / s; }
+        d.setAttribute('data-mode', mode);
+        d.style.setProperty('--s', s.toFixed(4));
+        d.style.setProperty('--lh', lh.toFixed(1) + 'px');
+        if (mode === 'phone' && lh < 760) d.setAttribute('data-compact', ''); else d.removeAttribute('data-compact');
+      }
+      fit();
+      window.addEventListener('resize', fit);
+      window.addEventListener('orientationchange', fit);
+    })();
+  </script>
 </head>
 <body>
-  <div class="ambient" aria-hidden="true">
-    <div class="amb-cloud c1"></div>
-    <div class="amb-cloud c2"></div>
-    <div class="amb-grid"></div>
-    <div class="amb-noise"></div>
-  </div>
+  <div class="stage">
+    <div class="device">
+      <div class="screen" id="screen" data-state="locked">
 
-  <main id="stage">
-    <aside class="rail rail-left" aria-hidden="false">
-      <p class="rail-kicker"><span class="pulse"></span> RAHUL OS · iPHONE DUO · 2026</p>
-      <h1 class="rail-title">A portfolio that behaves like an <em>operating system.</em></h1>
-      <p class="rail-copy">Unfold the Duo. The home screen stays on the left and every app you tap opens as a tab in the big pane — I run operations by day and build the systems my own work depends on.</p>
-      <div class="rail-keys">
-        <span><kbd>↵</kbd> unfold</span>
-        <span><kbd>esc</kbd> close tab</span>
-        <span><kbd>←</kbd><kbd>→</kbd> tabs</span>
-      </div>
-    </aside>
-
-    <div class="device-slot" id="device-slot">
-      <div id="device">
-        <span class="hw hw-action" aria-hidden="true"></span>
-        <span class="hw hw-volup" aria-hidden="true"></span>
-        <span class="hw hw-voldn" aria-hidden="true"></span>
-        <span class="hw hw-power" aria-hidden="true"></span>
-        <span class="hw hw-cam" aria-hidden="true"></span>
-        <div id="screen" class="screen locked">
-          <div id="duo" class="duo" inert>
-            <section id="home" class="home-pane" aria-label="Home — app library"></section>
-            <section class="stage-pane" aria-label="Main stage — open apps as tabs">
-              <div id="tabstrip" class="tabstrip"></div>
-              <div id="app" class="stage-view"></div>
-            </section>
-          </div>
-          <div id="lock" class="layer lock"></div>
-          <span class="duo-crease" aria-hidden="true"></span>
-
-          <header class="statusbar" aria-hidden="true">
-            <span id="sb-time" class="sb-time">9:41</span>
-            <span class="sb-icons">
-              <svg viewBox="0 0 20 14" width="18" height="12"><rect x="0" y="9" width="3" height="5" rx=".8"/><rect x="5" y="6" width="3" height="8" rx=".8"/><rect x="10" y="3" width="3" height="11" rx=".8"/><rect x="15" y="0" width="3" height="14" rx=".8"/></svg>
-              <svg viewBox="0 0 18 14" width="16" height="12"><path d="M9 12.6 6.4 9.9a3.7 3.7 0 0 1 5.2 0zM9 7.2a6.4 6.4 0 0 0-4.5 1.9L2.9 7.5a9 9 0 0 1 12.2 0l-1.6 1.6A6.4 6.4 0 0 0 9 7.2zM9 1.6a11.9 11.9 0 0 0-8.4 3.5L-.1 3.5a13.8 13.8 0 0 1 18.2 0l-1.2 1.6A11.9 11.9 0 0 0 9 1.6z" transform="translate(0 .6)"/></svg>
-              <svg viewBox="0 0 27 14" width="25" height="13"><rect x=".7" y=".7" width="22" height="12.6" rx="3.8" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2"/><rect x="2.4" y="2.4" width="16" height="9.2" rx="2.2"/><path d="M24.4 4.8v4.4a2.3 2.3 0 0 0 0-4.4z" fill-opacity=".5"/></svg>
-            </span>
-          </header>
-
-          <div id="island-scrim" class="island-scrim" hidden></div>
-          <div id="island" class="island" role="button" tabindex="0" aria-expanded="false" aria-label="Rahul OS status — open quick panel">
-            <div class="island-mini" aria-hidden="true"><span class="island-dot"></span><span class="island-word">rahul.os</span></div>
-            <div class="island-full" id="island-full"></div>
-          </div>
-
-          <div id="toast" class="toast" role="status" aria-live="polite"></div>
+        <div class="wp wp--home" aria-hidden="true">
+          <div class="wp__frame"><img src="assets/portrait.jpg" alt="" width="768" height="822"></div>
         </div>
+
+        <main class="home" id="home" inert>
+          <h1 class="sr-only">Rahul — Production Manager, Operations &amp; Process Control. Builder of internal tools for the operation he runs.</h1>
+          <div class="home__grid" id="home-grid"></div>
+          <nav class="dock" id="dock" aria-label="Contact and links"></nav>
+        </main>
+
+        <section class="app" id="app" role="dialog" aria-modal="true" aria-label="App" inert>
+          <div class="app__scroll" id="app-scroll"><div class="app__content" id="app-content"></div></div>
+          <button class="app__bar" type="button" data-close aria-label="Close and go to the Home Screen"></button>
+        </section>
+
+        <div class="lock" id="lock">
+          <div class="wp" aria-hidden="true">
+            <div class="wp__frame"><img src="assets/portrait.jpg" alt="" width="768" height="822"></div>
+          </div>
+          <p class="lock__date" data-clock="lock-date">Sunday 20 December</p>
+          <p class="lock__clock" data-clock="time">9:41</p>
+          <div class="wp wp--subject" aria-hidden="true">
+            <div class="wp__frame"><img src="assets/subject-top.png" alt="" width="768" height="822"></div>
+          </div>
+          <div class="torch" aria-hidden="true"></div>
+          <div class="lock__feed" id="lock-feed"></div>
+          <div class="lock__quick phone-only">
+            <button type="button" class="qbtn" data-torch aria-label="Flashlight" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6a2 2 0 0 1 2 2v3.3a3 3 0 0 1-.7 1.9L15 10.6V21a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 21V10.6L7.7 9.2A3 3 0 0 1 7 7.3V4a2 2 0 0 1 2-2Zm0 2v3.3c0 .3.1.6.3.8L11 10v10.5h2V10l1.7-1.9c.2-.2.3-.5.3-.8V4H9Zm1 2h4v1.5h-4V6Z"/></svg>
+            </button>
+            <span class="qbtn" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M9 3h6l1.5 2H20a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.5L9 3Zm3 4.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Zm0 2a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Z"/></svg>
+            </span>
+          </div>
+          <button class="lock__hint" type="button" data-unlock>
+            <span class="hint--touch">Swipe up to unlock</span>
+            <span class="hint--fine">Click or scroll to unlock</span>
+          </button>
+          <div class="lock__bar" aria-hidden="true"></div>
+        </div>
+
+        <div class="island phone-only" id="island" data-presentation="idle"></div>
+
+        <div class="sb">
+          <div class="sb__left">
+            <button class="sb__time" type="button" data-clock="time" data-lock aria-label="Lock the screen" title="Lock screen">9:41</button>
+            <span class="sb__date pad-only" data-clock="bar-date" aria-hidden="true">Sun 20 Dec</span>
+          </div>
+          <div class="sb__right" aria-hidden="true">
+            <svg class="phone-only" width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.6" width="3" height="6.4" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y=".5" width="3" height="11.5" rx="1"/></svg>
+            <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.4 5.7 8.9a3.4 3.4 0 0 1 4.6 0L8 11.4Z"/><path d="M4.2 7.2a6.4 6.4 0 0 1 7.6 0l1.3-1.4a8.3 8.3 0 0 0-10.2 0l1.3 1.4Z"/><path d="M1.4 4.2a10.4 10.4 0 0 1 13.2 0l1.3-1.4a12.3 12.3 0 0 0-15.8 0l1.3 1.4Z"/></svg>
+            <span class="sb__pct pad-only">100%</span>
+            <svg width="28" height="13" viewBox="0 0 28 13"><rect x=".6" y=".6" width="24.8" height="11.8" rx="3.6" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1.2"/><rect x="2.2" y="2.2" width="20" height="8.6" rx="2.2"/><path d="M27 4.5v4a2.2 2.2 0 0 0 0-4Z" fill-opacity=".45"/></svg>
+          </div>
+        </div>
+
+        <div class="banner" id="banner" role="status" aria-live="polite">
+          <span class="banner__icon" id="banner-icon" aria-hidden="true"></span>
+          <span class="banner__text"><b class="banner__title" id="banner-title"></b><span class="banner__body" id="banner-body"></span></span>
+        </div>
+
       </div>
     </div>
-  </main>
+  </div>
 
   <noscript>
-    <div class="noscript">Rahul OS needs JavaScript to run. Reach me directly: <a href="mailto:r5629767@gmail.com">r5629767@gmail.com</a> · <a href="resume.html">Résumé</a></div>
+    <div class="nojs">
+      <h1>Rahul — Production Manager</h1>
+      <p>Operations &amp; Process Control · Gurugram, Haryana. I take operations that run on paper and spreadsheets and turn them into systems the people doing the work actually use.</p>
+      <p><a href="resume.html">Open the one-page résumé</a> · <a href="mailto:r5629767@gmail.com">r5629767@gmail.com</a> · <a href="https://github.com/u0794675-del">GitHub</a> · <a href="https://www.linkedin.com/in/V_rahul">LinkedIn</a></p>
+      <p>This phone-style portfolio needs JavaScript to unlock.</p>
+    </div>
   </noscript>
 
+  <script>
+    (function () {
+      var tz = 'Asia/Kolkata';
+      var F = {
+        time: { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: tz },
+        'lock-date': { weekday: 'long', month: 'long', day: 'numeric', timeZone: tz },
+        'bar-date': { weekday: 'short', month: 'short', day: 'numeric', timeZone: tz },
+        'note-date': { month: 'long', day: 'numeric', timeZone: tz }
+      };
+      var fmt = {};
+      for (var k in F) fmt[k] = new Intl.DateTimeFormat('en-GB', F[k]);
+      function tick() {
+        var now = new Date();
+        var els = document.querySelectorAll('[data-clock]');
+        for (var i = 0; i < els.length; i++) {
+          var el = els[i], key = el.getAttribute('data-clock'), txt = fmt[key].format(now);
+          if (key === 'note-date') txt += ' at ' + fmt.time.format(now);
+          if (el.textContent !== txt) el.textContent = txt;
+        }
+      }
+      tick();
+      window.deviceClock = tick;
+      setInterval(tick, 10000);
+    })();
+  </script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
