@@ -199,7 +199,7 @@ export const site = {
   },
   "notes": {
     "app": "Notes",
-    "title": "Hi, I'm Rahul 👋 — admin test",
+    "title": "Hi, I'm Rahul 👋",
     "body": "Operations & process control by day. I turn paper-and-spreadsheet processes into systems people actually use — {projects} builds so far, {inDailyUse} running daily.",
     "more": "{location} · {languages}",
     "time": "Today"
@@ -609,8 +609,7 @@ export const projects = [
     "mono": "WMS",
     "shots": [
       "assets/shots/aaradhya-smart-wms-1.svg",
-      "assets/shots/aaradhya-smart-wms-2.svg",
-      "assets/shots/aaradhya-smart-wms-3.jpg"
+      "assets/shots/aaradhya-smart-wms-2.svg"
     ],
     "iso": "2026"
   },
