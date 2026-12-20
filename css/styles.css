@@ -83,30 +83,30 @@ ul,ol{padding:0;
   position:relative;
   overflow:hidden}
 [data-mode=pad] .device{background:#09090b;
-  border-radius:56px;
-  width:1238px;
-  height:878px;
-  padding:22px;
+  border-radius:47px;
+  width:1218px;
+  height:858px;
+  padding:12px;
   box-shadow:0 0 0 1.5px #2e2e33,0 0 0 3.5px #111114,0 0 0 4.5px #3a3a40,0 60px 140px -30px #000000e6,0 0 200px -40px #9b30ff80}
 [data-mode=pad] .device:before{content:"";
   background:radial-gradient(circle at 35% 35%,#2b3c5c,#070709 62%);
   border-radius:50%;
-  width:7px;
-  height:7px;
-  margin-left:-3.5px;
+  width:5px;
+  height:5px;
+  margin-left:-2.5px;
   position:absolute;
-  top:8px;
+  top:3.5px;
   left:50%}
-[data-mode=pad] .screen{--radius:32px;
+[data-mode=pad] .screen{--radius:35px;
   --sb-h:24px;
   --wp-top:36px;
   width:1194px;
   height:834px}
 [data-mode=framed] .device{background:#050506;
-  border-radius:69px;
-  width:421px;
-  height:880px;
-  padding:14px;
+  border-radius:62px;
+  width:407px;
+  height:866px;
+  padding:7px;
   box-shadow:0 0 0 1.5px #4a4a50,0 0 0 4px #1a1a1d,0 0 0 5px #55555c,0 50px 120px -30px #000000e6,0 0 180px -40px #9b30ff80}
 [data-mode=framed] .screen{--radius:55px;
   width:393px;

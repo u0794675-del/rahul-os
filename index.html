@@ -18,8 +18,8 @@
       var d = document.documentElement;
       function fit() {
         var w = window.innerWidth, h = window.innerHeight, mode, s, lh = 852;
-        if (w >= 768 && w / h >= 1.05) { mode = 'pad'; s = Math.min((w - 80) / 1238, (h - 56) / 878); }
-        else if (w >= 600) { mode = 'framed'; s = Math.min((w - 64) / 421, (h - 48) / 880); }
+        if (w >= 768 && w / h >= 1.05) { mode = 'pad'; s = Math.min((w - 80) / 1218, (h - 56) / 858); }
+        else if (w >= 600) { mode = 'framed'; s = Math.min((w - 64) / 407, (h - 48) / 866); }
         else { mode = 'phone'; s = w / 393; lh = h / s; }
         d.setAttribute('data-mode', mode);
         d.style.setProperty('--s', s.toFixed(4));
