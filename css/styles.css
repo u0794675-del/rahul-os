@@ -832,11 +832,20 @@ html:not([data-mode=pad]) .nw__more{display:none}
 .app__scroll{overscroll-behavior:contain;
   scrollbar-width:none;
   -webkit-overflow-scrolling:touch;
-  padding-bottom:40px;
+  padding-bottom:56px;
   position:absolute;
   inset:0;
   overflow-y:auto}
 .app__scroll::-webkit-scrollbar{display:none}
+.app:after{content:"";
+  z-index:3;
+  pointer-events:none;
+  background:linear-gradient(180deg,#0000,#000 82%);
+  height:52px;
+  position:absolute;
+  bottom:0;
+  left:0;
+  right:0}
 .app__bar{z-index:4;
   touch-action:none;
   cursor:grab;
