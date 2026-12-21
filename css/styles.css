@@ -146,10 +146,11 @@ html:not([data-mode]) .screen{width:100%;
   object-position:var(--wp-x,50%) 0;
   position:absolute;
   inset:0}
-.wp--home .wp__frame img{filter:blur(30px) saturate(1.15) brightness(.62);
+.wp--home .wp__frame{top:0}
+.wp--home .wp__frame img{filter:blur(40px) saturate(1.7) brightness(1.02) hue-rotate(-8deg);
   transform:scale(1.24)}
 .wp--home:after{content:"";
-  background:#00000066;
+  background:linear-gradient(180deg,#06123399,#0b328666 50%,#030916b3);
   position:absolute;
   inset:0}
 [data-mode=pad] .wp:not(.wp--photo){background:radial-gradient(44% 66% at 50% 48%,#2f7dff2e,#0000 74%),#000}
