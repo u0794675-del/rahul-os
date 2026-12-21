@@ -152,11 +152,9 @@ html:not([data-mode]) .screen{width:100%;
   background:#00000066;
   position:absolute;
   inset:0}
-[data-mode=pad] .wp:not(.wp--subject){background:radial-gradient(44% 66% at 50% 48%,#7a1fe033,#0000 74%),#000}
+[data-mode=pad] .wp:not(.wp--photo){background:radial-gradient(44% 66% at 50% 48%,#2f7dff2e,#0000 74%),#000}
 [data-mode=pad] .wp__frame{mask-image:linear-gradient(90deg,#0000,#000 14% 86%,#0000);
   -webkit-mask-image:linear-gradient(90deg,#0000,#000 14% 86%,#0000)}
-[data-mode=pad] .wp--subject .wp__frame{mask-image:none;
-  -webkit-mask-image:none}
 [data-mode=pad] .lock .wp__frame{top:34px;
   height:112%}
 
@@ -218,20 +216,35 @@ to{opacity:0;
   top:66px}
 .lock__clock{font:600 104px/1 var(--font-round);
   letter-spacing:-2px;
-  text-shadow:0 4px 40px #9b30ff80;
+  text-shadow:0 4px 34px #061a40cc;
   top:82px}
 [data-mode=pad] .lock__date{font-size:24px;
   top:44px}
 [data-mode=pad] .lock__clock{font-size:132px;
   top:64px}
-.wp--subject{z-index:1}
-.wp--subject:after{content:"";
-  background:linear-gradient(#0000,#000000b8);
-  height:150px;
-  position:absolute;
-  bottom:0;
-  left:0;
-  right:0}
+.wp--photo{z-index:1;
+  --photo-max:344px;
+  justify-content:center;
+  align-items:center;
+  top:202px;
+  bottom:246px;
+  display:flex}
+.wp--photo img{height:min(100%,var(--photo-max));
+  max-width:100%;
+  aspect-ratio:618/618;
+  width:auto;
+  object-fit:cover;
+  border-radius:26px;
+  outline:.5px solid #ffffff4d;
+  outline-offset:-.5px;
+  box-shadow:0 22px 50px -16px #000000b8,0 0 0 1px #ffffff12;
+  display:block}
+[data-mode=pad] .wp--photo{top:216px;
+  bottom:200px;
+  --photo-max:400px}
+[data-mode=pad] .wp--photo img{border-radius:22px}
+[data-compact] .wp--photo{top:206px;
+  bottom:253px}
 .torch{z-index:1;
   pointer-events:none;
   opacity:0;
@@ -245,7 +258,7 @@ to{opacity:0;
 .lock.is-torch .lock__hint{background-image:linear-gradient(100deg,#00000073 42%,#000 50%,#00000073 58%)}
 .lock.is-torch .lock__bar{background:#000000d9}
 .screen[data-state=locked]:has(.lock.is-torch) .sb{color:#000}
-.screen[data-state=locked]:has(.lock.is-torch) .wp--subject{opacity:0}
+.screen[data-state=locked]:has(.lock.is-torch) .wp--photo{opacity:0}
 .lock__feed{flex-direction:column;
   gap:8px;
   display:flex;
