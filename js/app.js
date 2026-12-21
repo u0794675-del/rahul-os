@@ -10,6 +10,10 @@ const BACK = '<svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 
 const ARROW = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2.5h6v6M9.5 2.5l-7 7"/></svg>';
 const HOME_TITLE = site.title;
 const GITHUB = site.dock.github;
+// Spring curves captured from the reference site (aleksandrov.cv) open/close animations
+const EASE_OPEN = 'linear(0 0%, 0.0053 1.5625%, 0.0199 3.125%, 0.0421 4.6875%, 0.0702 6.25%, 0.103 7.8125%, 0.1393 9.375%, 0.1782 10.9375%, 0.2187 12.5%, 0.2602 14.0625%, 0.3021 15.625%, 0.3438 17.1875%, 0.385 18.75%, 0.4254 20.3125%, 0.4647 21.875%, 0.5026 23.4375%, 0.539 25%, 0.5738 26.5625%, 0.607 28.125%, 0.6384 29.6875%, 0.668 31.25%, 0.6959 32.8125%, 0.7221 34.375%, 0.7466 35.9375%, 0.7694 37.5%, 0.7906 39.0625%, 0.8102 40.625%, 0.8284 42.1875%, 0.8452 43.75%, 0.8607 45.3125%, 0.8749 46.875%, 0.8879 48.4375%, 0.8998 50%, 0.9106 51.5625%, 0.9205 53.125%, 0.9295 54.6875%, 0.9376 56.25%, 0.945 57.8125%, 0.9516 59.375%, 0.9576 60.9375%, 0.963 62.5%, 0.9678 64.0625%, 0.9721 65.625%, 0.976 67.1875%, 0.9794 68.75%, 0.9824 70.3125%, 0.9851 71.875%, 0.9875 73.4375%, 0.9896 75%, 0.9914 76.5625%, 0.993 78.125%, 0.9944 79.6875%, 0.9956 81.25%, 0.9967 82.8125%, 0.9976 84.375%, 0.9983 85.9375%, 0.999 87.5%, 0.9995 89.0625%, 1 90.625%, 1.0004 92.1875%, 1.0007 93.75%, 1.0009 95.3125%, 1 96.875%, 1 98.4375%, 1 100%)';
+const EASE_CLOSE = 'linear(0 0%, 0.0062 1.3513513513513513%, 0.0234 2.7027027027027026%, 0.0493 4.054054054054054%, 0.0822 5.405405405405405%, 0.1203 6.756756756756756%, 0.1624 8.108108108108107%, 0.2072 9.459459459459458%, 0.2536 10.810810810810809%, 0.3009 12.16216216216216%, 0.3483 13.51351351351351%, 0.3953 14.864864864864861%, 0.4413 16.216216216216214%, 0.4859 17.567567567567565%, 0.5289 18.918918918918916%, 0.57 20.270270270270267%, 0.609 21.621621621621617%, 0.6459 22.97297297297297%, 0.6806 24.32432432432432%, 0.713 25.67567567567567%, 0.7432 27.02702702702702%, 0.7712 28.378378378378372%, 0.797 29.729729729729723%, 0.8207 31.081081081081074%, 0.8424 32.43243243243243%, 0.8622 33.78378378378378%, 0.8801 35.13513513513514%, 0.8964 36.48648648648649%, 0.911 37.837837837837846%, 0.9242 39.1891891891892%, 0.9359 40.540540540540555%, 0.9463 41.89189189189191%, 0.9556 43.243243243243256%, 0.9637 44.59459459459461%, 0.9709 45.945945945945965%, 0.9772 47.29729729729732%, 0.9826 48.648648648648674%, 0.9873 50.00000000000002%, 0.9913 51.35135135135137%, 0.9947 52.70270270270272%, 0.9975 54.05405405405408%, 0.9999 55.405405405405425%, 1.0019 56.75675675675677%, 1.0035 58.10810810810813%, 1.0048 59.459459459459474%, 1.0058 60.81081081081082%, 1.0065 62.162162162162176%, 1.0071 63.51351351351353%, 1.0074 64.86486486486488%, 1.0076 66.21621621621624%, 1.0077 67.5675675675676%, 1.0077 68.91891891891895%, 1.0076 70.2702702702703%, 1.0074 71.62162162162166%, 1.0071 72.97297297297301%, 1.0069 74.32432432432437%, 1.0065 75.67567567567572%, 1.0062 77.02702702702707%, 1.0058 78.37837837837843%, 1.0055 79.72972972972978%, 1.0051 81.08108108108114%, 1.0047 82.43243243243248%, 1.0044 83.78378378378383%, 1.004 85.13513513513519%, 1.0037 86.48648648648653%, 1.0034 87.83783783783787%, 1.0031 89.18918918918922%, 1.0028 90.54054054054058%, 1.0025 91.89189189189192%, 1.0023 93.24324324324326%, 1.002 94.59459459459461%, 1.0018 95.94594594594597%, 1 97.2972972972973%, 1 98.64864864864865%, 1 100%)';
+const APP_RADIUS_REST = 'inset(0px round 32px)';
 
 const TOKENS = {
   projects: siteStats.projects,
@@ -65,6 +69,8 @@ const state = {
   bannerTimer: 0,
   arriveTimer: 0,
   fromEl: null,
+  anims: null,
+  closeTimer: 0,
 };
 
 /* ---------------- home screen ---------------- */
@@ -233,6 +239,7 @@ function lock() {
   clearApp();
   state.unlocked = false;
   state.app = null;
+  state.fromEl = null;
   state.island = '';
   setIsland('idle');
   screenEl.classList.remove('is-unlocked');
@@ -256,26 +263,65 @@ function routeFromHash() {
   return m ? decodeURIComponent(m[1]) : null;
 }
 
-function clearApp() {
-  appContent.innerHTML = '';
-  appEl.inert = true;
+function stopAppAnim() {
+  if (state.closeTimer) { clearTimeout(state.closeTimer); state.closeTimer = 0; }
+  if (state.anims) {
+    const list = state.anims;
+    state.anims = null;
+    list.forEach((a) => { a.onfinish = null; a.oncancel = null; try { a.cancel(); } catch {} });
+  }
   appEl.classList.remove('is-moving');
-  appEl.style.transformOrigin = '';
+  appEl.style.clipPath = '';
+  appEl.style.opacity = '';
+  appEl.style.transform = '';
+  appScroll.style.opacity = '';
 }
 
-function setOrigin(fromEl) {
-  if (!fromEl) { appEl.style.transformOrigin = '50% 50%'; return; }
-  const sr = screenEl.getBoundingClientRect(), r = fromEl.getBoundingClientRect();
-  if (!sr.width || !r.width) { appEl.style.transformOrigin = '50% 50%'; return; }
-  const x = ((r.left + r.width / 2 - sr.left) / sr.width) * 100;
-  const y = ((r.top + r.height / 2 - sr.top) / sr.height) * 100;
-  appEl.style.transformOrigin = `${x.toFixed(1)}% ${y.toFixed(1)}%`;
+function clearApp() {
+  stopAppAnim();
+  appContent.innerHTML = '';
+  appEl.inert = true;
+}
+
+function resolveTarget(id, fromEl) {
+  let t = fromEl && fromEl.isConnected && fromEl.getBoundingClientRect().width ? fromEl : null;
+  if (t && t.closest('#island')) t = islandEl;
+  if (!t) {
+    t = $$(`[data-open="${id}"]`).find((el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && el.offsetParent !== null;
+    }) || null;
+  }
+  return t;
+}
+
+// Geometry for the iOS-style zoom: the app layer is moved onto the icon and
+// clipped to an icon-shaped rounded square (same approach as the reference site).
+function appGeo(target) {
+  const sr = screenEl.getBoundingClientRect();
+  const r = target ? target.getBoundingClientRect() : null;
+  const W = appEl.offsetWidth, H = appEl.offsetHeight;
+  if (!sr.width || !r || !r.width || !r.height || !W || !H) return null;
+  const k = sr.width / screenEl.offsetWidth;
+  if (!k) return null;
+  const iw = r.width / k, ih = r.height / k;
+  const dx = (r.left + r.width / 2 - sr.left - sr.width / 2) / k;
+  const dy = (r.top + r.height / 2 - sr.top - sr.height / 2) / k;
+  const scale = Math.max(iw / W, ih / H);
+  const cw = iw / scale, ch = ih / scale;
+  const inX = Math.max(0, (W - cw) / 2), inY = Math.max(0, (H - ch) / 2);
+  const rad = 0.225 * Math.min(cw, ch);
+  return {
+    from: `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${scale.toFixed(6)})`,
+    clip: `inset(${inY.toFixed(2)}px ${inX.toFixed(2)}px round ${rad.toFixed(2)}px)`,
+  };
 }
 
 function openApp(id, opts = {}) {
   const route = ROUTES[id];
   if (!route) return;
   if (!state.unlocked) unlock(true);
+  stopAppAnim();
   setIsland('compact');
   state.app = id;
   state.fromEl = opts.from || null;
@@ -297,12 +343,23 @@ function openApp(id, opts = {}) {
     h1.tabIndex = -1;
     requestAnimationFrame(() => { if (state.app === id) h1.focus({ preventScroll: true }); });
   }
-  if (!opts.instant && !reduced() && appEl.animate) {
-    setOrigin(opts.from);
-    appEl.animate([{ opacity: 0, transform: 'scale(.84)' }, { opacity: 1, transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.2,.75,.25,1)' });
-  } else {
-    appEl.style.transformOrigin = '';
-  }
+  if (opts.instant || reduced() || !appEl.animate) return;
+  const g = appGeo(resolveTarget(id, state.fromEl));
+  if (!g) return;
+  appEl.classList.add('is-moving');
+  const anims = [
+    appEl.animate([
+      { transform: g.from, clipPath: g.clip },
+      { transform: 'none', clipPath: APP_RADIUS_REST },
+    ], { duration: 650, easing: EASE_OPEN, fill: 'both' }),
+    homeEl.animate([
+      { transform: 'none', opacity: 1 },
+      { transform: 'scale(1.12)', opacity: 0.35 },
+    ], { duration: 650, easing: EASE_OPEN, fill: 'both' }),
+    appScroll.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, delay: 120, easing: 'ease-out', fill: 'both' }),
+  ];
+  state.anims = anims;
+  anims[0].onfinish = () => { if (state.anims === anims) stopAppAnim(); };
 }
 
 function goHome(opts = {}) {
@@ -316,38 +373,44 @@ function goHome(opts = {}) {
     else history.pushState({}, '', location.pathname + location.search);
   }
   document.title = HOME_TITLE;
+  stopAppAnim();
+  appEl.inert = true;
+  screenEl.dataset.state = 'home';
+  homeEl.inert = false;
   const finish = () => {
+    stopAppAnim();
     clearApp();
-    screenEl.dataset.state = 'home';
-    homeEl.inert = false;
     const t = $(`.tile[data-open="${prev}"]`, gridEl) || $(`.dock__btn[data-open="${prev}"]`, dockEl);
     if (t) t.focus({ preventScroll: true });
   };
   if (opts.instant || reduced() || !appEl.animate) { finish(); return; }
-  let target = fromEl && fromEl.isConnected && fromEl.getBoundingClientRect().width ? fromEl : null;
-  if (target && target.closest('#island')) target = islandEl;
-  if (!target) target = $$(`[data-open="${prev}"]`).find((el) => el.getBoundingClientRect().width > 0) || null;
-  const ar = appEl.getBoundingClientRect();
-  if (target && ar.width && ar.height) {
-    const r = target.getBoundingClientRect();
-    const dx = r.left + r.width / 2 - (ar.left + ar.width / 2);
-    const dy = r.top + r.height / 2 - (ar.top + ar.height / 2);
-    const sx = r.width / ar.width, sy = r.height / ar.height;
-    const rad = Math.round(0.225 * ar.width);
-    appEl.classList.add('is-moving');
-    const anim = appEl.animate([
-      { transform: 'translate(0px, 0px) scale(1, 1)', borderRadius: '0px', opacity: 1, offset: 0 },
-      { opacity: 1, offset: 0.72 },
-      { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`, borderRadius: rad + 'px', opacity: 0, offset: 1 },
-    ], { duration: 420, easing: 'cubic-bezier(.32,.72,.18,1)' });
-    anim.onfinish = finish;
-    anim.oncancel = finish;
+  const g = appGeo(resolveTarget(prev, fromEl));
+  appEl.classList.add('is-moving');
+  if (!g) {
+    const fade = appEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-out', fill: 'both' });
+    state.anims = [fade];
+    fade.onfinish = finish;
     return;
   }
-  appEl.classList.add('is-moving');
-  const anim = appEl.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.9)' }], { duration: 260, easing: 'cubic-bezier(.4,0,.8,.3)' });
-  anim.onfinish = finish;
-  anim.oncancel = finish;
+  const shrink = [
+    appEl.animate([
+      { transform: 'none', clipPath: APP_RADIUS_REST },
+      { transform: g.from, clipPath: g.clip },
+    ], { duration: 750, easing: EASE_CLOSE, fill: 'both' }),
+    homeEl.animate([
+      { transform: 'scale(1.12)', opacity: 0.35 },
+      { transform: 'none', opacity: 1 },
+    ], { duration: 750, easing: EASE_CLOSE, fill: 'both' }),
+    appScroll.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease-in', fill: 'both' }),
+  ];
+  state.anims = shrink;
+  state.closeTimer = setTimeout(() => {
+    state.closeTimer = 0;
+    if (state.anims !== shrink) return;
+    const fade = appEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease-out', fill: 'both' });
+    state.anims.push(fade);
+    fade.onfinish = finish;
+  }, 320);
 }
 
 function applyRoute(opts = {}) {
