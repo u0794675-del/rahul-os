@@ -840,7 +840,6 @@ html:not([data-mode=pad]) .nw__more{display:none}
 .app:after{content:"";
   z-index:3;
   pointer-events:none;
-  backdrop-filter:blur(2px);
   background:linear-gradient(180deg,#0000,#00000040 50%,#00000080);
   height:56px;
   position:absolute;
