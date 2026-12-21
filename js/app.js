@@ -525,10 +525,6 @@ function liveClipBlock(p) {
     </div>`;
 }
 
-function previewStillBlock(p) {
-  return `<div class="live live--still"><div class="live__frame"><img class="live__video" src="${esc(p.shots[0])}" alt="${esc(p.name)} — real app screenshot 1 of ${p.shots.length}" width="1280" height="800" decoding="async" draggable="false"></div></div>`;
-}
-
 function clipShotItem(p) {
   const attrs = reduced() ? 'controls muted loop playsinline preload="metadata"' : 'autoplay muted loop playsinline preload="metadata"';
   return `<div class="shots__item shots__item--clip" data-state="live"><video class="shots__video" src="${esc(p.clip)}" poster="${esc(p.shots[0])}" ${attrs} aria-label="${esc(p.name)} — animated preview of the running app"></video><span class="live__tag shots__tag"><i class="live__dot" aria-hidden="true"></i>Live animation</span></div>`;
@@ -560,11 +556,10 @@ function buildProject(p) {
   const clip = liveClipBlock(p);
   const allShots = p.shots || [];
   const clipInShots = !!(p.clip && allShots.length);
-  const still = clipInShots ? previewStillBlock(p) : '';
   const clipNote = clipInShots ? `<p class="store__meta shots__note">${esc(fill(site.project.clipMeta || 'Animated capture from the running app.'))}</p>` : '';
   const shotItems = (clipInShots ? allShots.slice(1) : allShots).map((s, i) => `<div class="shots__item"><img src="${esc(s)}" alt="${esc(p.name)} — real app screenshot ${clipInShots ? i + 2 : i + 1} of ${allShots.length}" width="1280" height="800" loading="lazy" decoding="async" draggable="false"></div>`).join('');
   const shots = allShots.length
-    ? `<section class="store__section" id="preview"><h2>Preview</h2>${live}${still}<p class="store__meta">${esc(fill(site.project.previewMeta))}</p><div class="shots" role="group" aria-label="${esc(p.name)} screenshots">${clipInShots ? clipShotItem(p) : ''}${shotItems}</div>${clipNote}</section>`
+    ? `<section class="store__section" id="preview"><h2>Preview</h2>${live}<p class="store__meta">${esc(fill(site.project.previewMeta))}</p><div class="shots" role="group" aria-label="${esc(p.name)} screenshots">${clipInShots ? clipShotItem(p) : ''}${shotItems}</div>${clipNote}</section>`
     : live || clip ? `<section class="store__section" id="preview"><h2>Preview</h2>${live}${clip}</section>` : '';
   const info = infoHTML([
     ['Provider', fill(site.project.provider)],
