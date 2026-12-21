@@ -808,6 +808,9 @@ html:not([data-mode=pad]) .nw__more{display:none}
   position:absolute;
   inset:0}
 .screen[data-state=app] .app,.app.is-moving{visibility:visible}
+.app.is-moving{overflow:hidden;
+  will-change:transform,opacity;
+  pointer-events:none}
 .app__scroll{overscroll-behavior:contain;
   scrollbar-width:none;
   padding-bottom:40px;

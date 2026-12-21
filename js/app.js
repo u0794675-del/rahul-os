@@ -64,6 +64,7 @@ const state = {
   island: 'idle',
   bannerTimer: 0,
   arriveTimer: 0,
+  fromEl: null,
 };
 
 /* ---------------- home screen ---------------- */
@@ -277,6 +278,7 @@ function openApp(id, opts = {}) {
   if (!state.unlocked) unlock(true);
   setIsland('compact');
   state.app = id;
+  state.fromEl = opts.from || null;
   appContent.innerHTML = route.html();
   document.title = route.title;
   screenEl.dataset.state = 'app';
@@ -306,7 +308,9 @@ function openApp(id, opts = {}) {
 function goHome(opts = {}) {
   if (!state.app) return;
   const prev = state.app;
+  const fromEl = state.fromEl;
   state.app = null;
+  state.fromEl = null;
   if (location.hash) {
     if (opts.replace) history.replaceState({}, '', location.pathname + location.search);
     else history.pushState({}, '', location.pathname + location.search);
@@ -316,15 +320,30 @@ function goHome(opts = {}) {
     clearApp();
     screenEl.dataset.state = 'home';
     homeEl.inert = false;
-    homeEl.classList.remove('is-arriving');
-    void homeEl.offsetWidth;
-    homeEl.classList.add('is-arriving');
-    clearTimeout(state.arriveTimer);
-    state.arriveTimer = setTimeout(() => homeEl.classList.remove('is-arriving'), reduced() ? 120 : 1700);
-    const t = $(`.tile[data-open="${prev}"]`, gridEl);
+    const t = $(`.tile[data-open="${prev}"]`, gridEl) || $(`.dock__btn[data-open="${prev}"]`, dockEl);
     if (t) t.focus({ preventScroll: true });
   };
   if (opts.instant || reduced() || !appEl.animate) { finish(); return; }
+  let target = fromEl && fromEl.isConnected && fromEl.getBoundingClientRect().width ? fromEl : null;
+  if (target && target.closest('#island')) target = islandEl;
+  if (!target) target = $$(`[data-open="${prev}"]`).find((el) => el.getBoundingClientRect().width > 0) || null;
+  const ar = appEl.getBoundingClientRect();
+  if (target && ar.width && ar.height) {
+    const r = target.getBoundingClientRect();
+    const dx = r.left + r.width / 2 - (ar.left + ar.width / 2);
+    const dy = r.top + r.height / 2 - (ar.top + ar.height / 2);
+    const sx = r.width / ar.width, sy = r.height / ar.height;
+    const rad = Math.round(0.225 * ar.width);
+    appEl.classList.add('is-moving');
+    const anim = appEl.animate([
+      { transform: 'translate(0px, 0px) scale(1, 1)', borderRadius: '0px', opacity: 1, offset: 0 },
+      { opacity: 1, offset: 0.72 },
+      { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`, borderRadius: rad + 'px', opacity: 0, offset: 1 },
+    ], { duration: 420, easing: 'cubic-bezier(.32,.72,.18,1)' });
+    anim.onfinish = finish;
+    anim.oncancel = finish;
+    return;
+  }
   appEl.classList.add('is-moving');
   const anim = appEl.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.9)' }], { duration: 260, easing: 'cubic-bezier(.4,0,.8,.3)' });
   anim.onfinish = finish;
