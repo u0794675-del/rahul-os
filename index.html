@@ -14,7 +14,7 @@
   <meta property="og:image:height" content="630">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="assets/portrait.jpg?v=20261221a">
-  <link rel="stylesheet" href="css/styles.css?v=20261221q">
+  <link rel="stylesheet" href="css/styles.css?v=20261221r">
   <script>
     (function () {
       var d = document.documentElement;
@@ -31,27 +31,6 @@
       fit();
       window.addEventListener('resize', fit);
       window.addEventListener('orientationchange', fit);
-    })();
-    (function () {
-      var link = document.querySelector('link[rel=stylesheet]');
-      var cur = (link && /[?&]v=([0-9a-z]+)/.exec(link.href) || [])[1];
-      if (!cur) return;
-      var last = 0;
-      function check() {
-        if (document.hidden) return;
-        var now = Date.now();
-        if (now - last < 30000) return;
-        last = now;
-        fetch('index.html?ts=' + now, { cache: 'no-store' })
-          .then(function (r) { return r.ok ? r.text() : ''; })
-          .then(function (t) {
-            var m = /css\/styles\.css\?v=([0-9a-z]+)/.exec(t);
-            if (m && m[1] !== cur) location.reload();
-          })
-          .catch(function () {});
-      }
-      document.addEventListener('visibilitychange', check);
-      window.addEventListener('focus', check);
     })();
   </script>
 </head>
