@@ -213,7 +213,7 @@ export const site = {
     "provider": "{name} · {location}",
     "numbersMeta": "Counted from the build — nothing rounded up, nothing estimated.",
     "previewMeta": "Real screenshots captured from the running apps — actual screens with real data, not drawn mockups. Tablet-size; swipe for more.",
-    "liveMeta": "Live app — the real NearLoom build running on Rahul's Mac, embedded here as-is. Click inside the frame and use it.",
+    "liveMeta": "Live app — the real NearLoom build running on Rahul's Mac.",
     "clipMeta": "Animated capture of the running StoreOS dashboard — the hero glow, sheen and live polling are its real motion, looping here."
   },
   "about": {

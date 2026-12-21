@@ -502,23 +502,9 @@ function accessTile(v = '') {
 
 function liveBlock(p) {
   if (!p.liveUrl) return '';
-  const meta = esc(fill(site.project.liveMeta || 'Live app — embedded from the running build.'));
-  return `<div class="live" data-live data-src="${esc(p.liveUrl)}" data-state="checking">
-      <div class="live__head">
-        <span class="live__tag"><i class="live__dot" aria-hidden="true"></i>Live app</span>
-        <span class="live__state" data-live-state>Checking if the app is running…</span>
-        <a class="live__open" href="${esc(p.liveUrl)}" target="_blank" rel="noopener noreferrer">Open in new tab ${ARROW}</a>
-      </div>
-      <p class="store__meta live__meta">${meta}</p>
-      <div class="live__frame">
-        <iframe class="live__iframe" title="${esc(p.name)} — live app" data-live-frame loading="lazy" allow="clipboard-write; fullscreen"></iframe>
-        <div class="live__wait"><span class="live__spin" aria-hidden="true"></span><span data-live-wait-text>Connecting to the live app…</span></div>
-        <div class="live__off">
-          <b>The live app runs on Rahul's Mac.</b>
-          <span>This device can't reach it right now — the real screenshots are just below. On Rahul's Mac: if Chrome asks to allow local network access, click Allow and this will connect. Want a live walkthrough? Just ask.</span>
-          <button class="btn-ghost" type="button" data-live-retry>Try again</button>
-        </div>
-      </div>
+  const meta = esc(fill(site.project.liveMeta || 'Live app — open it in a new tab.'));
+  return `<div class="live live--link">
+      <p class="store__meta live__meta">${meta} <a class="live__open" href="${esc(p.liveUrl)}" target="_blank" rel="noopener noreferrer">Open in new tab ${ARROW}</a></p>
     </div>`;
 }
 
@@ -537,53 +523,6 @@ function liveClipBlock(p) {
         <video class="live__video" src="${esc(p.clip)}"${poster} ${attrs} aria-label="${esc(p.name)} — animated preview of the running app"></video>
       </div>
     </div>`;
-}
-
-function initLive() {
-  const root = $('[data-live]', appContent);
-  if (!root) return;
-  const base = root.getAttribute('data-src');
-  const frame = $('[data-live-frame]', root);
-  const stateEl = $('[data-live-state]', root);
-  const waitText = $('[data-live-wait-text]', root);
-  let attempt = 0;
-  let tries = 0;
-  let retryTimer = 0;
-  const setState = (s, label) => { root.dataset.state = s; if (stateEl) stateEl.textContent = label; };
-  const probe = (src) => new Promise((resolve) => {
-    const img = new Image();
-    let settled = false;
-    const done = (ok) => { if (settled) return; settled = true; resolve(ok); };
-    img.onload = () => done(true);
-    img.onerror = () => done(false);
-    img.src = src + '/favicon.svg?probe=' + Date.now();
-    setTimeout(() => done(false), 3000);
-  });
-  const connect = async (quiet) => {
-    clearTimeout(retryTimer);
-    const me = ++attempt;
-    if (!quiet) {
-      tries = 0;
-      if (waitText) waitText.textContent = 'Connecting to the live app…';
-      setState('checking', 'Checking if the app is running…');
-    }
-    tries += 1;
-    const ok = await probe(base);
-    if (me !== attempt || !root.isConnected) return;
-    if (!ok) {
-      if (!quiet) setState('off', 'Not reachable from this device');
-      // Chrome holds the probe while a local-network permission prompt is open; re-check quietly.
-      if (tries < 5) retryTimer = setTimeout(() => { if (root.isConnected) connect(true); }, 2500);
-      return;
-    }
-    if (waitText) waitText.textContent = 'App is running — loading it…';
-    setState('loading', 'App is running — loading it…');
-    frame.addEventListener('load', () => { if (me === attempt) setState('live', 'Running live — click inside to use it'); }, { once: true });
-    frame.src = base + '/?embed=portfolio';
-    setTimeout(() => { if (me === attempt && root.dataset.state === 'loading') setState('live', 'Running live — click inside to use it'); }, 6000);
-  };
-  root.addEventListener('click', (e) => { if (e.target.closest('[data-live-retry]')) connect(); });
-  connect();
 }
 
 function buildProject(p) {
@@ -661,7 +600,6 @@ function buildProject(p) {
 
 projects.forEach((p) => {
   ROUTES[p.slug] = { title: `${p.name} — ${p.domain} · Rahul`, html: () => buildProject(p) };
-  if (p.liveUrl) ROUTES[p.slug].init = initLive;
 });
 
 /* ---------------- About (Notes style) ---------------- */
