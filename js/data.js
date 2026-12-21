@@ -212,7 +212,8 @@ export const site = {
   "project": {
     "provider": "{name} · {location}",
     "numbersMeta": "Counted from the build — nothing rounded up, nothing estimated.",
-    "previewMeta": "Real screenshots captured from the running apps — actual screens with real data, not drawn mockups. Tablet-size; swipe for more. A written case study, not a live demo."
+    "previewMeta": "Real screenshots captured from the running apps — actual screens with real data, not drawn mockups. Tablet-size; swipe for more.",
+    "liveMeta": "Live app — the real NearLoom build running on Rahul's Mac, embedded here as-is. Click inside the frame and use it."
   },
   "about": {
     "heading": "Hi, I'm Rahul 👋",
@@ -1103,6 +1104,7 @@ export const projects = [
       "assets/shots/nearloom-1.jpg",
       "assets/shots/nearloom-2.jpg"
     ],
+    "liveUrl": "http://localhost:4400",
     "iso": "2026"
   },
   {
