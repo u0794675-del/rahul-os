@@ -1,5 +1,5 @@
-import { profile, projects, siteStats, toolkit, site } from './data.js';
-import { SPRITE, icon } from './icons.js';
+import { profile, projects, siteStats, toolkit, site } from './data.js?v=20261221a';
+import { SPRITE, icon } from './icons.js?v=20261221a';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
