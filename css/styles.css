@@ -832,7 +832,7 @@ html:not([data-mode=pad]) .nw__more{display:none}
 .app__scroll{overscroll-behavior:contain;
   scrollbar-width:none;
   -webkit-overflow-scrolling:touch;
-  padding-bottom:56px;
+  padding-bottom:12px;
   position:absolute;
   inset:0;
   overflow-y:auto}
@@ -840,12 +840,15 @@ html:not([data-mode=pad]) .nw__more{display:none}
 .app:after{content:"";
   z-index:3;
   pointer-events:none;
-  background:linear-gradient(180deg,#0000,#000 82%);
-  height:52px;
+  backdrop-filter:blur(2px);
+  background:linear-gradient(180deg,#0000,#00000040 50%,#00000080);
+  height:56px;
   position:absolute;
   bottom:0;
   left:0;
-  right:0}
+  right:0;
+  -webkit-mask-image:linear-gradient(#0000,#000 40%);
+  mask-image:linear-gradient(#0000,#000 40%)}
 .app__bar{z-index:4;
   touch-action:none;
   cursor:grab;
@@ -865,15 +868,15 @@ html:not([data-mode=pad]) .nw__more{display:none}
 .sheet-nav:before{content:"";
   z-index:-1;
   pointer-events:none;
-  backdrop-filter:blur(10px);
-  background:linear-gradient(#000 0%,#000000e0 38%,#00000080 72%,#0000);
-  height:calc(100% + 26px);
+  backdrop-filter:blur(2px);
+  background:linear-gradient(180deg,#00000073 0%,#0000003d 45%,#0000);
+  height:calc(100% + 18px);
   position:absolute;
   top:0;
   left:0;
   right:0;
-  -webkit-mask-image:linear-gradient(#000 45%,#0000);
-  mask-image:linear-gradient(#000 45%,#0000)}
+  -webkit-mask-image:linear-gradient(#000 20%,#0000);
+  mask-image:linear-gradient(#000 20%,#0000)}
 .sheet-nav__inner{align-items:center;
   max-width:780px;
   height:52px;
