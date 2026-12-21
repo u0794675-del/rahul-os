@@ -1093,6 +1093,13 @@ html:not([data-mode=pad]) .nw__more{display:none}
   height:100%;
   position:absolute;
   inset:0}
+.live__video{background:#0b0b0f;
+  object-fit:cover;
+  width:100%;
+  height:100%;
+  position:absolute;
+  inset:0;
+  display:block}
 .live:not([data-state=live]) .live__iframe{opacity:0;
   pointer-events:none}
 .live__wait,.live__off{background:#0b0b0f;

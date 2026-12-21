@@ -11,8 +11,8 @@ export const profile = {
   "email": "r5629767@gmail.com",
   "phone": "+91 9319602718",
   "phoneRaw": "+919319602718",
-  "linkedin": "https://www.linkedin.com/in/V_rahul",
-  "linkedinLabel": "linkedin.com/in/V_rahul",
+  "linkedin": "https://www.linkedin.com/in/v-rahul-362933457",
+  "linkedinLabel": "linkedin.com/in/v-rahul-362933457",
   "openTo": "Open to Production & Operations roles",
   "summary": "Operations and e-commerce professional with 3+ years of hands-on experience in inventory auditing, process control, dispatch and packing audits, stock verification, root-cause investigation and operational reporting. I find process gaps, strengthen SOP compliance and coordinate with warehouse and management teams using a structured, data-led approach to productivity, accuracy, quality control and continuous improvement.",
   "oneLiner": "I take operations that run on paper and spreadsheets and turn them into systems the people doing the work actually use.",
@@ -213,7 +213,8 @@ export const site = {
     "provider": "{name} · {location}",
     "numbersMeta": "Counted from the build — nothing rounded up, nothing estimated.",
     "previewMeta": "Real screenshots captured from the running apps — actual screens with real data, not drawn mockups. Tablet-size; swipe for more.",
-    "liveMeta": "Live app — the real NearLoom build running on Rahul's Mac, embedded here as-is. Click inside the frame and use it."
+    "liveMeta": "Live app — the real NearLoom build running on Rahul's Mac, embedded here as-is. Click inside the frame and use it.",
+    "clipMeta": "Animated capture of the running StoreOS dashboard — the hero glow, sheen and live polling are its real motion, looping here."
   },
   "about": {
     "heading": "Hi, I'm Rahul 👋",
@@ -694,6 +695,7 @@ export const projects = [
       "assets/shots/storeos-1.jpg",
       "assets/shots/storeos-2.jpg"
     ],
+    "clip": "assets/shots/storeos-live.mp4",
     "iso": "2026"
   },
   {

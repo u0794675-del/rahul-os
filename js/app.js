@@ -522,6 +522,23 @@ function liveBlock(p) {
     </div>`;
 }
 
+function liveClipBlock(p) {
+  if (!p.clip) return '';
+  const meta = esc(fill(site.project.clipMeta || 'Animated capture from the running app.'));
+  const poster = p.shots && p.shots[0] ? ` poster="${esc(p.shots[0])}"` : '';
+  const attrs = reduced() ? 'controls muted loop playsinline preload="metadata"' : 'autoplay muted loop playsinline preload="metadata"';
+  return `<div class="live live--clip" data-state="live">
+      <div class="live__head">
+        <span class="live__tag"><i class="live__dot" aria-hidden="true"></i>Live animation</span>
+        <span class="live__state">Recorded from the running app</span>
+      </div>
+      <p class="store__meta live__meta">${meta}</p>
+      <div class="live__frame">
+        <video class="live__video" src="${esc(p.clip)}"${poster} ${attrs} aria-label="${esc(p.name)} — animated preview of the running app"></video>
+      </div>
+    </div>`;
+}
+
 function initLive() {
   const root = $('[data-live]', appContent);
   if (!root) return;
@@ -592,9 +609,10 @@ function buildProject(p) {
     ? `<section class="store__section"><h2>What's next</h2><ul class="store__list">${p.future.map((f) => `<li>${esc(f)}</li>`).join('')}</ul></section>`
     : '';
   const live = liveBlock(p);
+  const clip = liveClipBlock(p);
   const shots = (p.shots || []).length
-    ? `<section class="store__section" id="preview"><h2>Preview</h2>${live}<p class="store__meta">${esc(fill(site.project.previewMeta))}</p><div class="shots" role="group" aria-label="${esc(p.name)} screenshots">${p.shots.map((s, i) => `<div class="shots__item"><img src="${esc(s)}" alt="${esc(p.name)} — real app screenshot ${i + 1} of ${p.shots.length}" width="1280" height="800" loading="lazy" decoding="async" draggable="false"></div>`).join('')}</div></section>`
-    : live ? `<section class="store__section" id="preview"><h2>Preview</h2>${live}</section>` : '';
+    ? `<section class="store__section" id="preview"><h2>Preview</h2>${live}${clip}<p class="store__meta">${esc(fill(site.project.previewMeta))}</p><div class="shots" role="group" aria-label="${esc(p.name)} screenshots">${p.shots.map((s, i) => `<div class="shots__item"><img src="${esc(s)}" alt="${esc(p.name)} — real app screenshot ${i + 1} of ${p.shots.length}" width="1280" height="800" loading="lazy" decoding="async" draggable="false"></div>`).join('')}</div></section>`
+    : live || clip ? `<section class="store__section" id="preview"><h2>Preview</h2>${live}${clip}</section>` : '';
   const info = infoHTML([
     ['Provider', fill(site.project.provider)],
     ['Category', p.domain],
