@@ -271,10 +271,31 @@ function stopAppAnim() {
     list.forEach((a) => { a.onfinish = null; a.oncancel = null; try { a.cancel(); } catch {} });
   }
   appEl.classList.remove('is-moving');
+  homeEl.classList.remove('is-zooming');
   appEl.style.clipPath = '';
   appEl.style.opacity = '';
   appEl.style.transform = '';
   appScroll.style.opacity = '';
+}
+
+// Current on-screen motion, so an interrupted open/close continues from where it is
+function readMotion() {
+  const acs = getComputedStyle(appEl), hcs = getComputedStyle(homeEl);
+  let tx = 0, ty = 0, sc = 1, hs = 1;
+  if (acs.transform && acs.transform !== 'none') {
+    const m = new DOMMatrixReadOnly(acs.transform);
+    tx = m.e; ty = m.f; sc = Math.hypot(m.a, m.b) || 1;
+  }
+  if (hcs.transform && hcs.transform !== 'none') {
+    const hm = new DOMMatrixReadOnly(hcs.transform);
+    hs = Math.hypot(hm.a, hm.b) || 1;
+  }
+  return {
+    tf: `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${sc.toFixed(6)})`,
+    clip: acs.clipPath && acs.clipPath !== 'none' ? acs.clipPath : APP_RADIUS_REST,
+    homeTf: `scale(${hs.toFixed(5)})`,
+    homeOp: hcs.opacity,
+  };
 }
 
 function clearApp() {
@@ -321,6 +342,7 @@ function openApp(id, opts = {}) {
   const route = ROUTES[id];
   if (!route) return;
   if (!state.unlocked) unlock(true);
+  const mid = state.anims ? readMotion() : null;
   stopAppAnim();
   setIsland('compact');
   state.app = id;
@@ -347,13 +369,14 @@ function openApp(id, opts = {}) {
   const g = appGeo(resolveTarget(id, state.fromEl));
   if (!g) return;
   appEl.classList.add('is-moving');
+  homeEl.classList.add('is-zooming');
   const anims = [
     appEl.animate([
-      { transform: g.from, clipPath: g.clip },
+      { transform: mid ? mid.tf : g.from, clipPath: mid ? mid.clip : g.clip },
       { transform: 'none', clipPath: APP_RADIUS_REST },
     ], { duration: 650, easing: EASE_OPEN, fill: 'both' }),
     homeEl.animate([
-      { transform: 'none', opacity: 1 },
+      { transform: mid ? mid.homeTf : 'none', opacity: mid ? mid.homeOp : 1 },
       { transform: 'scale(1.12)', opacity: 0.35 },
     ], { duration: 650, easing: EASE_OPEN, fill: 'both' }),
     appScroll.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, delay: 120, easing: 'ease-out', fill: 'both' }),
@@ -366,6 +389,7 @@ function goHome(opts = {}) {
   if (!state.app) return;
   const prev = state.app;
   const fromEl = state.fromEl;
+  const mid = state.anims ? readMotion() : null;
   state.app = null;
   state.fromEl = null;
   if (location.hash) {
@@ -394,15 +418,16 @@ function goHome(opts = {}) {
   }
   const shrink = [
     appEl.animate([
-      { transform: 'none', clipPath: APP_RADIUS_REST },
+      { transform: mid ? mid.tf : 'none', clipPath: mid ? mid.clip : APP_RADIUS_REST },
       { transform: g.from, clipPath: g.clip },
     ], { duration: 750, easing: EASE_CLOSE, fill: 'both' }),
     homeEl.animate([
-      { transform: 'scale(1.12)', opacity: 0.35 },
+      { transform: mid ? mid.homeTf : 'scale(1.12)', opacity: mid ? mid.homeOp : 0.35 },
       { transform: 'none', opacity: 1 },
     ], { duration: 750, easing: EASE_CLOSE, fill: 'both' }),
     appScroll.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease-in', fill: 'both' }),
   ];
+  homeEl.classList.add('is-zooming');
   state.anims = shrink;
   state.closeTimer = setTimeout(() => {
     state.closeTimer = 0;
