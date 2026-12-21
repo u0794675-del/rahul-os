@@ -1043,6 +1043,25 @@ html:not([data-mode=pad]) .nw__more{display:none}
   height:auto;
   display:block}
 [data-mode=pad] .shots__item img{border-radius:18px}
+.shots__item--clip{position:relative}
+.shots__video{background:#0b0b0f;
+  object-fit:cover;
+  aspect-ratio:16/10;
+  outline:.5px solid #ffffff2e;
+  outline-offset:-.5px;
+  border-radius:14px;
+  box-shadow:0 14px 28px -14px #000000d9;
+  width:100%;
+  height:auto;
+  display:block}
+[data-mode=pad] .shots__video{border-radius:18px}
+.shots__tag{background:#0000008c;
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+  position:absolute;
+  top:10px;
+  left:10px}
+.shots__note{margin-top:0}
 .live{margin-top:14px}
 .live__head{align-items:center;
   gap:8px;
