@@ -32,6 +32,27 @@
       window.addEventListener('resize', fit);
       window.addEventListener('orientationchange', fit);
     })();
+    (function () {
+      var link = document.querySelector('link[rel=stylesheet]');
+      var cur = (link && /[?&]v=([0-9a-z]+)/.exec(link.href) || [])[1];
+      if (!cur) return;
+      var last = 0;
+      function check() {
+        if (document.hidden) return;
+        var now = Date.now();
+        if (now - last < 30000) return;
+        last = now;
+        fetch('index.html?ts=' + now, { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.text() : ''; })
+          .then(function (t) {
+            var m = /css\/styles\.css\?v=([0-9a-z]+)/.exec(t);
+            if (m && m[1] !== cur) location.reload();
+          })
+          .catch(function () {});
+      }
+      document.addEventListener('visibilitychange', check);
+      window.addEventListener('focus', check);
+    })();
   </script>
 </head>
 <body>
