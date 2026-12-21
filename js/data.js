@@ -212,7 +212,7 @@ export const site = {
   "project": {
     "provider": "{name} · {location}",
     "numbersMeta": "Counted from the build — nothing rounded up, nothing estimated.",
-    "previewMeta": "Phone-size mockups drawn from the app's own screens — a written case study, not a live demo."
+    "previewMeta": "Real screenshots captured from the running apps — actual screens with real data, not drawn mockups. Tablet-size; swipe for more. A written case study, not a live demo."
   },
   "about": {
     "heading": "Hi, I'm Rahul 👋",
@@ -608,8 +608,8 @@ export const projects = [
     ],
     "mono": "WMS",
     "shots": [
-      "assets/shots/aaradhya-smart-wms-1.svg",
-      "assets/shots/aaradhya-smart-wms-2.svg"
+      "assets/shots/aaradhya-smart-wms-1.jpg",
+      "assets/shots/aaradhya-smart-wms-2.jpg"
     ],
     "iso": "2026"
   },
@@ -690,8 +690,8 @@ export const projects = [
     ],
     "mono": "POS",
     "shots": [
-      "assets/shots/storeos-1.svg",
-      "assets/shots/storeos-2.svg"
+      "assets/shots/storeos-1.jpg",
+      "assets/shots/storeos-2.jpg"
     ],
     "iso": "2026"
   },
@@ -773,8 +773,8 @@ export const projects = [
     ],
     "mono": "K2",
     "shots": [
-      "assets/shots/k2-clinic-platform-1.svg",
-      "assets/shots/k2-clinic-platform-2.svg"
+      "assets/shots/k2-clinic-platform-1.jpg",
+      "assets/shots/k2-clinic-platform-2.jpg"
     ],
     "iso": "2026"
   },
@@ -855,8 +855,8 @@ export const projects = [
     ],
     "mono": "AI",
     "shots": [
-      "assets/shots/lakera-company-os-1.svg",
-      "assets/shots/lakera-company-os-2.svg"
+      "assets/shots/lakera-company-os-1.jpg",
+      "assets/shots/lakera-company-os-2.jpg"
     ],
     "iso": "2026"
   },
@@ -943,8 +943,8 @@ export const projects = [
     ],
     "mono": "SOC",
     "shots": [
-      "assets/shots/socialos-1.svg",
-      "assets/shots/socialos-2.svg"
+      "assets/shots/socialos-1.jpg",
+      "assets/shots/socialos-2.jpg"
     ],
     "iso": "2026"
   },
@@ -1023,8 +1023,8 @@ export const projects = [
     ],
     "mono": "HR",
     "shots": [
-      "assets/shots/aaradhya-hrms-1.svg",
-      "assets/shots/aaradhya-hrms-2.svg"
+      "assets/shots/aaradhya-hrms-1.jpg",
+      "assets/shots/aaradhya-hrms-2.jpg"
     ],
     "iso": "2026"
   },
@@ -1100,8 +1100,8 @@ export const projects = [
     ],
     "mono": "NL",
     "shots": [
-      "assets/shots/nearloom-1.svg",
-      "assets/shots/nearloom-2.svg"
+      "assets/shots/nearloom-1.jpg",
+      "assets/shots/nearloom-2.jpg"
     ],
     "iso": "2026"
   },
@@ -1179,8 +1179,8 @@ export const projects = [
     ],
     "mono": "SPA",
     "shots": [
-      "assets/shots/kar-spa-1.svg",
-      "assets/shots/kar-spa-2.svg"
+      "assets/shots/kar-spa-1.jpg",
+      "assets/shots/kar-spa-2.jpg"
     ],
     "iso": "2026"
   },
@@ -1256,8 +1256,8 @@ export const projects = [
     ],
     "mono": "TENANT",
     "shots": [
-      "assets/shots/agentic-company-platform-1.svg",
-      "assets/shots/agentic-company-platform-2.svg"
+      "assets/shots/agentic-company-platform-1.jpg",
+      "assets/shots/agentic-company-platform-2.jpg"
     ],
     "iso": "2026"
   },
@@ -1334,8 +1334,8 @@ export const projects = [
     ],
     "mono": "AGY",
     "shots": [
-      "assets/shots/agencyos-1.svg",
-      "assets/shots/agencyos-2.svg"
+      "assets/shots/agencyos-1.jpg",
+      "assets/shots/agencyos-2.jpg"
     ],
     "iso": "2026"
   },
@@ -1410,8 +1410,8 @@ export const projects = [
     ],
     "mono": "D2C",
     "shots": [
-      "assets/shots/b2c-wms-1.svg",
-      "assets/shots/b2c-wms-2.svg"
+      "assets/shots/b2c-wms-1.jpg",
+      "assets/shots/b2c-wms-2.jpg"
     ],
     "iso": "2026"
   },
@@ -1489,8 +1489,8 @@ export const projects = [
     ],
     "mono": "ATT",
     "shots": [
-      "assets/shots/employee-checklist-attendance-1.svg",
-      "assets/shots/employee-checklist-attendance-2.svg"
+      "assets/shots/employee-checklist-attendance-1.jpg",
+      "assets/shots/employee-checklist-attendance-2.jpg"
     ],
     "iso": "2026"
   },
@@ -1564,8 +1564,8 @@ export const projects = [
     ],
     "mono": "WFS",
     "shots": [
-      "assets/shots/workforce-suite-1.svg",
-      "assets/shots/workforce-suite-2.svg"
+      "assets/shots/workforce-suite-1.jpg",
+      "assets/shots/workforce-suite-2.jpg"
     ],
     "iso": "2026"
   }

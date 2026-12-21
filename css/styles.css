@@ -1011,21 +1011,25 @@ html:not([data-mode=pad]) .nw__more{display:none}
 .shots{scroll-snap-type:x mandatory;
   scrollbar-width:none;
   gap:12px;
-  margin:12px -20px 0;
-  padding:0 20px 6px;
+  margin:14px -20px 0;
+  padding:0 20px 8px;
   scroll-padding:0 20px;
   display:flex;
   overflow-x:auto}
 .shots::-webkit-scrollbar{display:none}
 .shots__item{scroll-snap-align:start;
   flex:none;
-  width:222px}
-[data-mode=pad] .shots__item{width:236px}
+  width:88%}
+[data-mode=pad] .shots__item{width:min(680px,100%)}
 .shots__item img{outline-offset:-.5px;
-  border-radius:24px;
-  outline:.5px solid #ffffff24;
+  border-radius:14px;
+  outline:.5px solid #ffffff2e;
+  background:#0b0b0f;
+  box-shadow:0 14px 28px -14px #000000d9;
   width:100%;
-  height:auto}
+  height:auto;
+  display:block}
+[data-mode=pad] .shots__item img{border-radius:18px}
 .store__info{margin-top:8px}
 .store__info div{border-bottom:.5px solid var(--sep);
   justify-content:space-between;

@@ -523,7 +523,7 @@ function buildProject(p) {
     ? `<section class="store__section"><h2>What's next</h2><ul class="store__list">${p.future.map((f) => `<li>${esc(f)}</li>`).join('')}</ul></section>`
     : '';
   const shots = (p.shots || []).length
-    ? `<section class="store__section" id="preview"><h2>Preview</h2><p class="store__meta">${esc(fill(site.project.previewMeta))}</p><div class="shots">${p.shots.map((s, i) => `<div class="shots__item"><img src="${s}" alt="${esc(p.name)} screen ${i + 1}" width="390" height="844" loading="lazy" decoding="async"></div>`).join('')}</div></section>`
+    ? `<section class="store__section" id="preview"><h2>Preview</h2><p class="store__meta">${esc(fill(site.project.previewMeta))}</p><div class="shots" role="group" aria-label="${esc(p.name)} screenshots">${p.shots.map((s, i) => `<div class="shots__item"><img src="${esc(s)}" alt="${esc(p.name)} — real app screenshot ${i + 1} of ${p.shots.length}" width="1280" height="800" loading="lazy" decoding="async" draggable="false"></div>`).join('')}</div></section>`
     : '';
   const info = infoHTML([
     ['Provider', fill(site.project.provider)],
