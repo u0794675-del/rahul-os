@@ -201,7 +201,8 @@ html:not([data-mode]) .screen{width:100%;
   position:absolute;
   inset:0}
 .lock:active{cursor:grabbing}
-.screen:not([data-state=locked]) .lock:not(.is-leaving){visibility:hidden}
+.screen:not([data-state=locked]) .lock:not(.is-leaving){visibility:hidden;
+  display:none}
 .lock.is-leaving{pointer-events:none;
   animation:lock-out var(--dur-soft) var(--ease-soft) both}
 @keyframes lock-out{0%{opacity:1;
